@@ -4,9 +4,7 @@
     <view class="card-header">
       <view class="header-left">
         <!-- 左上① 勾选框 -->
-        <slot name="checkbox">
-          <sar-checkbox v-if="showCheckbox" :modelValue="modelValue" @update:modelValue="emit('update:modelValue', $event)" />
-        </slot>
+        <slot name="checkbox"></slot>
         <!-- 左上② 标题 -->
         <slot name="title">
           <text class="title">{{ title }}</text>
@@ -43,7 +41,7 @@ const props = defineProps({
   modelValue: Boolean,
   title: String,
   actionText: { type: String, default: '审批' },
-  showCheckbox: Boolean,
+
   statusVisible: Boolean
 });
 const emit = defineEmits(['update:modelValue']);
@@ -56,43 +54,29 @@ const emit = defineEmits(['update:modelValue']);
   border-radius: 12rpx;
   border: 1px solid #ddd;
   background-color: #fff;
-}
 
-.card-header {
-  @include flex(row, space-between, center);
-  margin-bottom: 16rpx;
+  .card-header {
+    @include flex(row, space-between, center);
+    margin-bottom: 5rpx;
 
-  .header-left {
-    @include flex(row, start, center);
-    gap: 16rpx;
+    .header-left {
+      @include flex(row, start, center);
+      gap: 16rpx;
 
-    .title {
-      font-weight: bold;
-      font-size: 30rpx;
-      color: #333;
+      .title {
+        font-weight: bold;
+        @include text-style($font-size-base, #333);
+      }
+    }
+
+    .header-right {
+      color: #165dff;
     }
   }
 
-  .header-right {
-    color: #165dff;
+  .card-status,
+  .card-footer {
+    margin-top: 10rpx;
   }
-}
-
-.card-content {
-  padding: 10rpx 0;
-}
-
-.card-status {
-  margin-top: 12rpx;
-  background-color: #f5f5f5;
-  padding: 12rpx;
-  border-radius: 8rpx;
-  color: #333;
-}
-
-.card-footer {
-  margin-top: 12rpx;
-  color: #888;
-  font-size: 24rpx;
 }
 </style>

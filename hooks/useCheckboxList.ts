@@ -1,4 +1,4 @@
-import { computed, ref } from 'vue';
+import { computed, ref, Ref } from 'vue';
 
 /**
  * 通用的多选勾选逻辑管理 Hook，用于实现列表项的全选、反选、单选勾选状态控制。
@@ -15,7 +15,8 @@ import { computed, ref } from 'vue';
  *   isChecked: (item: T) => boolean;
  * }} - 勾选状态和操作方法集合。
  */
-export function useCheckboxList<T>(sourceList: T[], getKey: (item: T) => string | number) {
+export function useCheckboxList<T>(sourceList: Ref<T[]>, getKey: (item: T) => string | number) {
+  console.log('sourceList', sourceList);
   /**
    * 当前已勾选项的唯一 key 集合。
    */
@@ -25,7 +26,8 @@ export function useCheckboxList<T>(sourceList: T[], getKey: (item: T) => string 
    * 是否已全选。
    */
   const isAllSelected = computed(() => {
-    return sourceList.length > 0 && checkedKeys.value.size === sourceList.length;
+    console.log('sourceList', sourceList.value);
+    return sourceList.value.length > 0 && checkedKeys.value.size === sourceList.value.length;
   });
 
   /**
@@ -34,9 +36,11 @@ export function useCheckboxList<T>(sourceList: T[], getKey: (item: T) => string 
    * @param {boolean} [val] - 如果为 true 则全选，false 则取消全选。若不传，则取当前相反状态。
    */
   const toggleAll = (val?: boolean) => {
+    console.log('val', val);
     if (val === undefined) val = !isAllSelected.value;
     if (val) {
-      checkedKeys.value = new Set(sourceList.map(getKey));
+      console.log('sourceList', sourceList);
+      checkedKeys.value = new Set(sourceList.value.map(getKey));
     } else {
       checkedKeys.value.clear();
     }
@@ -66,6 +70,9 @@ export function useCheckboxList<T>(sourceList: T[], getKey: (item: T) => string 
    * @returns {boolean} - 是否已勾选。
    */
   const isChecked = (item: T): boolean => {
+    console.log('item id:', getKey(item));
+    console.log('checkedKeys:', [...checkedKeys.value]);
+    console.log('has:', checkedKeys.value.has(getKey(item)));
     return checkedKeys.value.has(getKey(item));
   };
 
@@ -74,8 +81,29 @@ export function useCheckboxList<T>(sourceList: T[], getKey: (item: T) => string 
    */
   const checkedList = computed(() => {
     const set = checkedKeys.value;
-    return sourceList.filter((item) => set.has(getKey(item)));
+    return sourceList.value.filter((item) => set.has(getKey(item)));
   });
+
+  /**
+   * 清空所有勾选项。
+   */
+  const clear = () => {
+    checkedKeys.value.clear();
+  };
+
+  /**
+   * 反选操作。
+   */
+  const reverse = () => {
+    const next = new Set<string | number>();
+    sourceList.value.forEach((item) => {
+      const key = getKey(item);
+      if (!checkedKeys.value.has(key)) {
+        next.add(key);
+      }
+    });
+    checkedKeys.value = next;
+  };
 
   return {
     checkedKeys,
@@ -83,6 +111,8 @@ export function useCheckboxList<T>(sourceList: T[], getKey: (item: T) => string 
     isAllSelected,
     toggleAll,
     toggleItem,
-    isChecked
+    isChecked,
+    clear,
+    reverse
   };
 }

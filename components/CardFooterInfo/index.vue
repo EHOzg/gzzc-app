@@ -1,27 +1,43 @@
 <template>
   <view class="card-footer">
-    <text class="creator">申请人：{{ item.creator_name }}</text>
-
-    <slot name="extra">
-      <!-- 默认按钮插槽 -->
-      <sar-button v-if="item.operable && item.approval_status === 1" type="primary" size="small" @click="$emit('approve', item)">去审批</sar-button>
-    </slot>
+    <view v-for="item in cardFooterFields" :key="item.target" class="footer-item">
+      <zui-svg-icon :icon="item.icon" :height="12" :width="12" />
+      <text>{{ getText(item.target) }}</text>
+    </view>
   </view>
 </template>
 
 <script setup lang="ts">
-defineProps<{ item: any }>();
-defineEmits(['approve']);
+import type { BasicInfo } from '@/constants/approval/index';
+import { cardFooterFields, approvalStatusMap } from '@/constants/approval/index';
+
+const props = defineProps<{ info: BasicInfo }>();
+
+/**
+ * 获取展示文本
+ */
+const getText = (target: keyof BasicInfo): string => {
+  const value = props.info?.[target];
+
+  if (target === 'multi_approval_status') {
+    const num = Number(value);
+    return approvalStatusMap[num] || '—';
+  }
+
+  return value || '—';
+};
 </script>
 
 <style scoped lang="scss">
 .card-footer {
-  @include flex(row, space-between, center);
-  font-size: 24rpx;
-  color: #666;
+  @include flex(row, start, center);
+  @include text-style($font-size-xs, #333);
+  flex-wrap: wrap;
+  gap: 16rpx;
+}
 
-  .creator {
-    flex: 1;
-  }
+.footer-item {
+  @include flex(row, start, center);
+  gap: 6rpx;
 }
 </style>

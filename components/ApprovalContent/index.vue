@@ -18,9 +18,7 @@ const formattedContent = computed(() => {
 
 <style scoped lang="scss">
 .approval-content {
-  font-size: 26rpx;
-  line-height: 1.8;
-  color: #333;
+  @include text-style($font-size-sm, #4e5969);
 
   br {
     content: '';
