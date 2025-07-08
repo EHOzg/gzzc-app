@@ -1,0 +1,41 @@
+# 顶级 EditorConfig 文件
+root = true
+
+# 默认规则，适用于所有文件
+[*]
+charset = utf-8
+end_of_line = lf
+insert_final_newline = true
+trim_trailing_whitespace = true
+indent_style = space
+indent_size = 2
+
+# JSON 文件（如 package.json、tsconfig.json）
+[*.json]
+indent_style = space
+indent_size = 2
+
+# TypeScript / UTS 文件
+[*.ts]
+indent_style = space
+indent_size = 2
+
+# Vue 单文件组件
+[*.vue]
+indent_style = space
+indent_size = 2
+
+# SCSS / CSS / Less 文件
+[*.{scss,css,less}]
+indent_style = space
+indent_size = 2
+
+# Markdown 文件（不建议清理尾空格，以保留格式）
+[*.md]
+trim_trailing_whitespace = false
+insert_final_newline = true
+
+# YAML 文件（如 .github/workflows/*.yml）
+[*.{yml,yaml}]
+indent_style = space
+indent_size = 2

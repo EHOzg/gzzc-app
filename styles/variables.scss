@@ -1,0 +1,112 @@
+// 颜色变量
+$primary-color: #1890ff;
+$success-color: #52c41a;
+$warning-color: #faad14;
+$error-color: #f5222d;
+
+// 字体变量
+$font-size-sm: 12px;
+$font-size-base: 14px;
+$font-size-lg: 16px;
+$font-size-xl: 18px;
+$font-size-xxl: 20px;
+
+// 间距变量
+$spacing-base: 8px;
+$spacing-lg: 16px;
+$spacing-sm: 4px;
+
+// 文本混合函数
+@mixin text-style(
+  $font-size: 20px,
+  $color: #293140,
+  $font-weight: 400,
+  $line-height: null,
+  $font-family: 'Alibaba PuHuiTi 2.0',
+  // Set default to null
+  $letter-spacing: 0
+) {
+  color: $color;
+  font-size: $font-size;
+  font-family: $font-family;
+  font-weight: $font-weight;
+  @if $line-height != null {
+    line-height: $line-height;
+  }
+  letter-spacing: $letter-spacing;
+}
+
+@mixin absolute-position($top: null, $left: null, $width: null, $height: null) {
+  position: absolute;
+
+  @if $top != null {
+    top: $top;
+  }
+
+  @if $left != null {
+    left: $left;
+  }
+
+  @if $width != null {
+    width: $width;
+  }
+
+  @if $height != null {
+    height: $height;
+  }
+}
+
+// flex
+@mixin flex($direction: null, $justify: null, $align: null, $wrap: null, $flex: null, $basis: null, $grow: null, $shrink: null, $order: null) {
+  display: flex;
+
+  @if $direction != null {
+    flex-direction: $direction;
+  }
+
+  @if $justify != null {
+    justify-content: $justify;
+  }
+
+  @if $align != null {
+    align-items: $align;
+  }
+
+  @if $wrap != null {
+    flex-wrap: $wrap;
+  }
+
+  @if $flex != null {
+    flex: $flex;
+  }
+
+  @if $basis != null {
+    flex-basis: $basis;
+  }
+
+  @if $grow != null {
+    flex-grow: $grow;
+  }
+
+  @if $shrink != null {
+    flex-shrink: $shrink;
+  }
+
+  @if $order != null {
+    order: $order;
+  }
+}
+
+@mixin box-style($radius: 4px, $border-color: rgba(0, 0, 0, 0.08), $border-width: 1px, $background: #fff, $border-style: solid, $shadow: null, $outline: null) {
+  border-radius: $radius;
+  border: $border-width $border-style $border-color;
+  background: $background;
+
+  @if $shadow != null {
+    box-shadow: $shadow;
+  }
+
+  @if $outline != null {
+    outline: $outline;
+  }
+}

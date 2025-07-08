@@ -1,0 +1,26 @@
+{
+	"name": "gzzc-app",
+	"version": "1.0.0",
+	"description": "",
+	"main": "index.js",
+	"scripts": {
+		"test": "echo \"Error: no test specified\" && exit 1",
+		"svgicon": "node ./uni_modules/zui-svg-icon/tools/generate-svg-icon.js"
+	},
+	"keywords": [],
+	"author": "",
+	"license": "ISC",
+	"packageManager": "pnpm@10.8.0",
+	"dependencies": {
+		"deep-pick-omit": "^1.2.1",
+		"destr": "^2.0.5",
+		"lodash": "^4.17.21",
+		"pinia": "^3.0.3",
+		"pinia-plugin-persistedstate": "^4.4.1",
+		"sard-uniapp": "^1.21.1",
+		"svgo": "^4.0.0"
+	},
+	"devDependencies": {
+		"@types/lodash": "^4.17.18"
+	}
+}
