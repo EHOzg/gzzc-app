@@ -157,7 +157,7 @@
 
     <!-- 底部信息  -->
     <!-- 底部操作区 -->
-    <ApprovalFeedback v-model:height="panelHeight" @submit="handleSubmit" />
+    <ApprovalFeedback v-model:height="panelHeight" @submit="handleSubmit" :row_id="row_id" />
     <view class="footer-wrap">
       <!-- 悬浮审批反馈面板 -->
 
@@ -181,7 +181,7 @@ import { getApprovalDetail } from '@/api/approval/index';
 
 import LabelValueItem from '@/components/LabelValueItem/index.vue';
 import SectionBlock from '@/components/SectionBlock/index.vue';
-import ApprovalFeedback from '@/components/ApprovalFeedbackPanel/index.vue';
+import ApprovalFeedback from '@/components/ApprovalFeedback/index.vue';
 
 import type { DetailVO } from '@/api/approval/type';
 
@@ -209,6 +209,7 @@ const onTabChange = (index: number) => {
 
 const handleCancel = () => {
   // 返回或关闭逻辑
+  uni.navigateBack();
 };
 
 const submitFeedback = () => {
@@ -220,10 +221,11 @@ const handleSubmit = (data) => {
   // 提交逻辑
 };
 
+const row_id = ref(0);
+
 onLoad(async (options) => {
-  console.log(options);
-  const res = await getApprovalDetail({ category: +options.category, id: +options.id, dz_list_ids: options.dz_list_ids });
-  console.log('res', res);
+  row_id.value = +options.id;
+  const res = await getApprovalDetail({ category: +options.category, id: +options.dz_record_id, dz_list_ids: options.dz_list_ids });
   details_data.value = res;
 });
 </script>

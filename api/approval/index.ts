@@ -10,6 +10,7 @@ export const getApprovalList = (data: Partial<param> & Record<string, any>) => {
   });
 };
 
+// 详情
 export const getApprovalDetail = (data: Partial<param_detail> & Record<string, any>) => {
   return request<DetailVO>({
     url: '/sj-client-dz/v1/client/dz/launch_record/detail',

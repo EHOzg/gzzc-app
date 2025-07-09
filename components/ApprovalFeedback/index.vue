@@ -2,21 +2,18 @@
   <view class="feedback-panel">
     <view class="title">审批反馈</view>
     <view class="panel-body">
-      <!-- 审批状态 -->
       <view class="form-item">
         <text class="label required">审批状态：</text>
-        <view class="form-content status-toggle">
-          <view v-for="(item, index) in statusOptions" :key="index" class="status-btn" :class="{ active: status === item.value }" @click="status = item.value">
-            {{ item.label }}
-          </view>
+        <view class="form-content">
+          <SegmentedControl v-model="status" :options="statusOptions" maxWidth="300rpx" />
         </view>
       </view>
 
       <!-- 通过：二级审批人 -->
       <view class="form-item" v-if="status === 'pass'">
         <text class="label required">二级审批人：</text>
-        <view class="form-content approver-box" @click="handleSelectApprover">
-          <sar-button v-if="!approverList.length" root-class="btn" inline type="mild" size="mini" color="#1F2024">
+        <view class="form-content approver-box">
+          <sar-button v-if="!approverList.length" root-class="btn" inline type="mild" size="mini" color="#1F2024" @click="handleSelectApprover">
             <template #default>
               <zui-svg-icon icon="common-plus" :height="10" :width="10" />
               <text class="btn-text">添加审批人</text>
@@ -45,28 +42,38 @@
 
 <script setup lang="ts">
 import { ref, defineEmits } from 'vue';
+import SegmentedControl from '@/components/SegmentedControl/index.vue';
+
+const props = defineProps({
+  row_id: {
+    type: Number,
+    default: 0
+  }
+});
 
 const emit = defineEmits<{
   (e: 'submit', payload: { status: 'pass' | 'reject'; approvers: any[]; reason: string }): void;
 }>();
 
 const status = ref<'pass' | 'reject'>('pass');
+const statusIndex = ref(0);
 const reason = ref('');
 const approverList = ref<{ name: string; id: number }[]>([]);
 
 const statusOptions = [
-  { label: '通过', value: 'pass' },
+  { label: '通过xx', value: 'pass' },
   { label: '不通过', value: 'reject' }
 ];
 
-// 模拟跳转并选择审批人（需实际实现）
+const selectStatus = (value: 'pass' | 'reject', index: number) => {
+  status.value = value;
+  statusIndex.value = index;
+};
+
 const handleSelectApprover = () => {
-  // 示例逻辑，请根据业务替换：
-  // onNavigateTo('/pages/select-approver/index', {
-  //   onSelect(users) {
-  //     approverList.value = users;
-  //   }
-  // });
+  uni.navigateTo({
+    url: `/pages/common/choose-user/index?row_id=${props.row_id}`
+  });
 };
 
 const removeApprover = (index: number) => {
@@ -126,25 +133,6 @@ defineExpose({ submit });
       flex: 1;
     }
 
-    .status-toggle {
-      display: flex;
-      gap: 24rpx;
-
-      .status-btn {
-        padding: 12rpx 32rpx;
-        border-radius: 12rpx;
-        background-color: #f5f5f5;
-        font-weight: 500;
-        color: #333;
-
-        &.active {
-          background-color: #fff;
-          border: 1px solid #006ffd;
-          color: #006ffd;
-        }
-      }
-    }
-
     .approver-box {
       min-height: 100rpx;
       // padding: 20rpx;
@@ -184,6 +172,51 @@ defineExpose({ submit });
       padding: 4rpx 12rpx;
       border-radius: 8rpx;
     }
+  }
+
+  .segmented-wrapper {
+    display: flex;
+    justify-content: center;
+    margin-top: 16rpx;
+  }
+
+  .segmented-control {
+    position: relative;
+    display: inline-flex;
+    background-color: #f2f3f5;
+    padding: 6rpx;
+    overflow: hidden;
+    height: 64rpx;
+    max-width: 300rpx;
+  }
+
+  .segment-btn {
+    flex: 1;
+    z-index: 2;
+    text-align: center;
+    padding: 0 32rpx;
+    line-height: 52rpx;
+    font-size: 28rpx;
+    font-weight: 500;
+    color: #4e5969;
+    padding-top: 6rpx;
+    transition: color 0.3s;
+
+    &.active {
+      color: #006ffd;
+    }
+  }
+
+  .segment-track {
+    position: absolute;
+    z-index: 1;
+    left: 12rpx;
+    width: calc(50% - 12rpx);
+    top: 6rpx;
+    bottom: 6rpx;
+    background-color: #ffffff;
+
+    transition: transform 0.3s;
   }
 }
 </style>

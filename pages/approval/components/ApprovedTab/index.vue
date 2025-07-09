@@ -23,7 +23,7 @@
 
               <!-- 右上按钮 -->
               <template #headerRight>
-                <sar-button type="primary" root-class="btn" size="mini" @click="toDetail(item.category, item.dz_record_id, item.dz_list_ids)">查看</sar-button>
+                <sar-button type="primary" root-class="btn" size="mini" @click="toDetail(item.id, item.category, item.dz_record_id, item.dz_list_ids)">查看</sar-button>
               </template>
 
               <template #default>
@@ -131,9 +131,9 @@ const onRefresh = async () => {
   }
 };
 
-const toDetail = (category: number, dz_record_id: number, dz_list_ids: string) => {
+const toDetail = (id: number, category: number, dz_record_id: number, dz_list_ids: string) => {
   uni.navigateTo({
-    url: `/pages/approval/details?category=${category}&id=${dz_record_id}&dz_list_ids=${dz_list_ids}`
+    url: `/pages/approval/details?id=${id}&category=${category}&dz_record_id=${dz_record_id}&dz_list_ids=${dz_list_ids}`
   });
 };
 

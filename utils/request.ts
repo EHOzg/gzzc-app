@@ -73,7 +73,7 @@ const requestInterceptor = (options: RequestOptions): RequestOptions => {
       console.warn('获取用户信息失败:', e);
     }
 
-    token = 'eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJ1aWQiOjMyMjEyLCJsb2dpblRpbWUiOjE3NTIwMzQ0MzE5ODksInBsYXRmb3JtVHlwZSI6MX0.2zXpK5bi_aHhD-uKVK3KENUkqUniHOLbVUydpqI9gR8';
+    token = 'eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJ1aWQiOjY3LCJsb2dpblRpbWUiOjE3NTIwNTQ4NjMxODIsInBsYXRmb3JtVHlwZSI6MX0.vtEBEQztS5cW4LER15L1SBwrGyWYcIyb9KWYqAkmDBI';
 
     if (token) {
       options.header = {
