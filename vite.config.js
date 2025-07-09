@@ -18,7 +18,7 @@ export default defineConfig({
     proxy: {
       // 为开发服务器配置自定义代理规则
       "/frontend": {
-        target: "https://gzzc.secxun.com/backend-manager-service/v1/client/", // 目标服务
+        target: "https://gzzc.secxun.com", // 目标服务
         changeOrigin: true,
         rewrite: (path) => path.replace(/^\/frontend/, ""),
       },

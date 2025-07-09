@@ -45,3 +45,111 @@ export type _data = {
   pending_approval: number;
   approved: number;
 };
+
+// 详情
+export interface param_detail {
+  category: number;
+  dzListIds: string;
+  id: number;
+}
+
+export interface DetailVO {
+  applyPhone: string;
+  applyUnitName: string;
+  applyUserName: string;
+  biaoJiuFormData: BiaoJiuFormDataDTO;
+  bjnr: string;
+  caseAy: string;
+  caseJyaq: string;
+  caseNum: string;
+  caseTitle: string;
+  channelId: number;
+  channelImpl: string;
+  channelName: string;
+  dzListIds: string;
+  endDate: string;
+  examineOneLevelUserIds: ExamineUserIdsDTO[];
+  fileInfo: FileInfoDTO;
+  filingDecision?: CreateFileInfoDTO[];
+  id: number;
+  listDetailContentDTO: ListDetailContentDTO;
+  noticeMain: string;
+  noticeNo: string;
+  noticePre: string;
+  policeInfo: PoliceInfoDTO[];
+  specialRequire: string;
+  startDate: string;
+  status: number;
+}
+
+export interface BiaoJiuFormDataDTO {
+  applyContent: string;
+  applyTarget: string;
+  applyType: number;
+  biaoJIuTargetObject: BiaoJIuTargetObjectDTO[];
+  caseCategory: number;
+  caseNum: string;
+  caseTitle: string;
+  certifyFile: CreateFileInfoDTO[];
+  examineOneLevelUserIds: ExamineUserIdsDTO[];
+  formId: string;
+  modelResource: string;
+  note: string;
+  signFile: CreateFileInfoDTO[];
+  signFileTemplateUrl: string;
+}
+
+export interface BiaoJIuTargetObjectDTO {
+  name: string;
+  phone: string;
+  sfz: string;
+  special: number;
+}
+
+export interface ExamineUserIdsDTO {
+  id: number;
+  name: string;
+}
+
+export interface FileInfoDTO {
+  filingDecision: CreateFileInfoDTO[];
+  otherMaterial: CreateFileInfoDTO[];
+  registrationCases: CreateFileInfoDTO[];
+  verifyList: CreateFileInfoDTO[];
+  verifyNotice: CreateFileInfoDTO[];
+}
+
+export interface CreateFileInfoDTO {
+  fileGeneratedType: string;
+  fileName: string;
+  fileUrl: string;
+}
+
+export interface ListDetailContentDTO {
+  channelName: string;
+  list: ListDTO[];
+  originalFiles: OriginalFileDTO[];
+}
+
+export interface ListDTO {
+  creatorName: string;
+  dzAccount: string;
+  sourceType: string;
+  time: string;
+}
+
+export interface OriginalFileDTO {
+  channelResultDate: string;
+  createTime: string;
+  fileName: string;
+  fileUrl: string;
+}
+
+export interface PoliceInfoDTO {
+  id: number;
+  policeCardBack: string;
+  policeCardFront: string;
+  policeName: string;
+  policeNum: string;
+  policePhone: string;
+}

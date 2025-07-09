@@ -1,8 +1,24 @@
 // approval.ts
 
-import type { Item } from '@/api/approval/type';
+import type { Item, DetailVO } from '@/api/approval/type';
+import type { TabOption } from 'sard-uniapp';
 
 export type BasicInfo = Pick<Item, 'created_at' | 'multi_approval_status' | 'creator_name'>;
+
+// 基础字段项
+export interface FieldItem {
+  label: string;
+  key?: string;
+  type?: 'text' | 'image' | 'fileList';
+  render?: (data: DetailVO) => string | number | undefined;
+}
+
+// section（分区）类型
+export interface SectionConfig {
+  title: string;
+  fields?: FieldItem[];
+  render?: (data: DetailVO) => any;
+}
 
 /**
  * 卡片底部字段展示配置
@@ -25,39 +41,103 @@ export const approvalStatusMap: Record<number, string> = {
 };
 
 /**
- * 审批详情selction文案
+ * 审批详情513
  */
-export const approvalDetailsMap = {
-  0: [
-    {
-      labelKey: 'applyUnitName',
-      options: [{ label: '申请人单位', value: 'applyUnitName' }],
-      value: '',
-      type: 'text'
-    },
-    {
-      labelKey: 'applyUserName',
-      options: [{ label: '申请人姓名', value: 'applyUserName' }],
-      value: '',
-      type: 'text'
-    },
-    {
-      labelKey: 'applyPhone',
-      options: [{ label: '申请人电话', value: 'applyPhone' }],
-      value: '',
-      type: 'text'
-    },
-    {
-      labelKey: 'xxx',
-      options: [{ label: '日期', value: 'xxx' }],
-      value: '',
-      type: 'text'
-    },
-    {
-      labelKey: 'xxx',
-      options: [{ label: '特殊要求', value: 'xxx' }],
-      value: '',
-      type: 'text'
-    }
-  ]
+export const sectionFieldMap_513: SectionConfig[] = [
+  {
+    title: '基本信息',
+    fields: [
+      { label: '申请人单位', key: 'applyUnitName' },
+      { label: '申请人姓名', key: 'applyUserName' },
+      { label: '申请人电话', key: 'applyPhone' },
+      {
+        label: '日期',
+        render: (data: DetailVO) => {
+          if (!data) return;
+          if (!data.startDate && !data.endDate) return '无';
+          return `${data.startDate || ''} ~ ${data.endDate || ''}`;
+        }
+      },
+      { label: '特殊要求', key: 'specialRequire' }
+    ]
+  },
+  {
+    title: '案件信息',
+    fields: [
+      { label: '案件编号', key: 'caseNum' },
+      { label: '案件标题', key: 'caseTitle' },
+      { label: '案由', key: 'caseAy' },
+      { label: '简要案情', key: 'caseJyaq' }
+    ]
+  },
+  {
+    title: '手续文书'
+  },
+  {
+    title: '警官证'
+  }
+];
+
+/**
+ * 提请类型映射
+ */
+export const applyTypeMap: Record<number, string> = {
+  1: '数据查询',
+  2: '数据分析',
+  3: '数据监控'
 };
+
+/**
+ * 	是否特殊身份映射
+ */
+
+export const specialIdentityMap = {
+  1: '是',
+  2: '不是'
+};
+
+/**
+ * 审批详情9
+ */
+export const sectionFieldMap_9: SectionConfig[] = [
+  {
+    title: '基本信息',
+    fields: [
+      { label: '案(事)件名称', key: 'biaoJiuFormData.caseTitle' },
+      { label: '案(事)件编号', key: 'biaoJiuFormData.caseNum' },
+      { label: '案(事)件类别', key: 'biaoJiuFormData.caseCategory' },
+      {
+        label: '提请类型',
+        render: (data) => {
+          const value = data?.biaoJiuFormData?.applyType;
+          return applyTypeMap[value] || '无';
+        }
+      },
+      { label: '基本情况', key: 'biaoJiuFormData.applyContent' },
+      { label: '工作要求', key: 'biaoJiuFormData.applyTarget' },
+      { label: '备注内容', key: 'biaoJiuFormData.note' },
+      { label: '请求模型资源', key: 'biaoJiuFormData.modelResource' }
+    ]
+  },
+  {
+    title: '查询对象'
+  },
+  {
+    title: '签字附件'
+  },
+  {
+    title: '佐证材料'
+  }
+];
+
+export const docLabelMap = {
+  filingDecision: '立案决定书',
+  registrationCases: '受案登记表',
+  verifyNotice: '调取证据通知书',
+  verifyList: '调取证据清单',
+  otherMaterial: '其他材料'
+};
+
+export const tabList_513: TabOption[] = [{ title: '基本信息' }, { title: '查询对象' }, { title: '签字附件' }, { title: '佐证材料' }];
+
+export const tabList_9: TabOption[] = [{ title: '基本信息' }, { title: '案件信息' }, { title: '手续文书' }, { title: '警官证' }];

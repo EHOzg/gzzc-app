@@ -1,11 +1,12 @@
 {
   "pages": [{
-      "path": "pages/approval/details",
+      "path": "pages/approval/index",
       "style": {
         "navigationStyle": "custom"
       }
-    }, {
-      "path": "pages/approval/index",
+    },
+    {
+      "path": "pages/approval/details",
       "style": {
         "navigationStyle": "custom"
       }
