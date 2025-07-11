@@ -8,7 +8,8 @@ export const approvalListAdapter = {
   getExtra: (res: _data) => ({
     pending_approval: res.pending_approval,
     total_pages: res.total_pages,
-    approved: res.approved
+    approved: res.approved,
+    my_submit: res.my_submit
   }),
   defaultParams: {} as Partial<param>
 };

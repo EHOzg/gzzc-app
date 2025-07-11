@@ -16,7 +16,7 @@ import { computed, ref, Ref } from 'vue';
  * }} - 勾选状态和操作方法集合。
  */
 export function useCheckboxList<T>(sourceList: Ref<T[]>, getKey: (item: T) => string | number) {
-  console.log('sourceList', sourceList);
+  // console.log('sourceList', sourceList);
   /**
    * 当前已勾选项的唯一 key 集合。
    */
@@ -26,7 +26,7 @@ export function useCheckboxList<T>(sourceList: Ref<T[]>, getKey: (item: T) => st
    * 是否已全选。
    */
   const isAllSelected = computed(() => {
-    console.log('sourceList', sourceList.value);
+    // console.log('sourceList', sourceList.value);
     return sourceList.value.length > 0 && checkedKeys.value.size === sourceList.value.length;
   });
 
@@ -36,10 +36,10 @@ export function useCheckboxList<T>(sourceList: Ref<T[]>, getKey: (item: T) => st
    * @param {boolean} [val] - 如果为 true 则全选，false 则取消全选。若不传，则取当前相反状态。
    */
   const toggleAll = (val?: boolean) => {
-    console.log('val', val);
+    // console.log('val', val);
     if (val === undefined) val = !isAllSelected.value;
     if (val) {
-      console.log('sourceList', sourceList);
+      // console.log('sourceList', sourceList);
       checkedKeys.value = new Set(sourceList.value.map(getKey));
     } else {
       checkedKeys.value.clear();
@@ -70,9 +70,9 @@ export function useCheckboxList<T>(sourceList: Ref<T[]>, getKey: (item: T) => st
    * @returns {boolean} - 是否已勾选。
    */
   const isChecked = (item: T): boolean => {
-    console.log('item id:', getKey(item));
-    console.log('checkedKeys:', [...checkedKeys.value]);
-    console.log('has:', checkedKeys.value.has(getKey(item)));
+    // console.log('item id:', getKey(item));
+    // console.log('checkedKeys:', [...checkedKeys.value]);
+    // console.log('has:', checkedKeys.value.has(getKey(item)));
     return checkedKeys.value.has(getKey(item));
   };
 

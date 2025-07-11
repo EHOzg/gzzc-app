@@ -1,3 +1,6 @@
+/**
+ * 审批人
+ */
 export interface ApprovalUserListForm {
   approvalId?: number; // 审批表 id
   organName?: string; // 用户单位名称
@@ -5,6 +8,7 @@ export interface ApprovalUserListForm {
   recordIds?: number[]; // 审核请求 ids
   type?: number; // 审批层级 1-科所 2-分局/支队
   userName?: string; // 用户名
+  userNum?: string;
 }
 
 export interface ApprovalUser {
@@ -22,4 +26,27 @@ export interface ApprovalUser {
   userName: string; // 用户名
   userNum: string; // 警号
   ws: string; // 文书
+}
+
+/**
+ * 案件类别
+ */
+export interface Icon {
+  not_selected: string;
+  selected: string;
+}
+
+export interface PoliceTag {
+  id: number;
+  name: string;
+  children: PoliceTag[];
+}
+
+export interface SearchCate {
+  id: number;
+  pid: number;
+  name: string;
+  myicon: Icon;
+  children: SearchCate[];
+  tag_list: PoliceTag[];
 }

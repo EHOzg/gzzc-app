@@ -12,13 +12,13 @@
 import { ref, watch } from 'vue';
 
 const props = defineProps<{
-  modelValue: string | number;
-  options: { label: string; value: string | number }[];
+  modelValue: string | number | boolean;
+  options: { label: string; value: string | number | boolean }[];
   maxWidth?: string;
 }>();
 
 const emit = defineEmits<{
-  (e: 'update:modelValue', val: string | number): void;
+  (e: 'update:modelValue', val: string | number | boolean): void;
 }>();
 
 const activeIndex = ref(0);

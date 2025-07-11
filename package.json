@@ -12,6 +12,7 @@
 	"license": "ISC",
 	"packageManager": "pnpm@10.8.0",
 	"dependencies": {
+		"crypto-js": "^4.2.0",
 		"deep-pick-omit": "^1.2.1",
 		"destr": "^2.0.5",
 		"lodash": "^4.17.21",

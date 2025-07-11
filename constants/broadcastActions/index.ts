@@ -1,0 +1,3 @@
+export const BROADCAST_ACTION = {
+  FACE_LOGIN_RESULT: 'com.secxun.app.ACTION.FACE_LOGIN_RESULT'
+};

@@ -8,17 +8,17 @@
     </view>
 
     <view class="search">
-      <sar-input root-style="search-input" size="mini" placeholder="请输入审批人姓名" clearable>
+      <sar-input root-style="search-input" size="mini" placeholder="审批人姓名" clearable v-model="searchForm.userName">
         <template #append>
-          <zui-svg-icon icon="common-search" :height="30" :width="30" />
+          <!-- <zui-svg-icon icon="common-search" :height="10" :width="10" /> -->
         </template>
       </sar-input>
-      <sar-input root-style="search-input" size="mini" placeholder="请输入审批人警号" clearable>
+      <sar-input root-style="search-input" size="mini" placeholder="审批人警号" clearable v-model="searchForm.userNum">
         <template #append>
-          <zui-svg-icon icon="common-search" :height="30" :width="30" />
+          <!-- <zui-svg-icon icon="common-search" :height="10" :width="10" /> -->
         </template>
       </sar-input>
-      <sar-button type="default" root-class="btn" size="mini">查询</sar-button>
+      <sar-button type="default" root-class="btn" size="mini" @click="handelSearch" :loading="loadingBtn" :disabled="disabledBtn">查询</sar-button>
     </view>
 
     <view class="content">
@@ -26,12 +26,13 @@
       <!-- 审批人列表 -->
       <scroll-view scroll-y class="list-wrapper">
         <sar-list>
-          <sar-list-item v-for="user in userList" :key="user.id" :title="user.userName" @click="toggleUser(user.id)">
+          <sar-list-item v-for="user in userList" :key="user.id" :title="user.userName" @click="toggleUser(user)">
             <template #icon>
-              <zui-svg-icon :icon="selectedIds.includes(user.id) ? 'approval-user-light' : 'approval-user-dark'" :height="30" :width="30" />
+              <zui-svg-icon :icon="isSelected(user.id) ? 'approval-user-light' : 'approval-user-dark'" :height="30" :width="30" />
             </template>
+
             <template #value>
-              <sar-checkbox type="circle" :checked="selectedIds.includes(user.id)" @change.stop="toggleUser(user.id)"></sar-checkbox>
+              <sar-checkbox type="circle" :checked="isSelected(user.id)" />
             </template>
           </sar-list-item>
         </sar-list>
@@ -40,7 +41,7 @@
 
     <!-- 底部确认按钮 -->
     <view class="footer">
-      <sar-button size="large" @click="confirmSelect">提交（{{ selectedIds.length }}）</sar-button>
+      <sar-button size="large" @click="confirmSelect">提交（{{ selectedUsers.length }}）</sar-button>
     </view>
   </view>
 </template>
@@ -49,58 +50,72 @@
 import { ref, onMounted } from 'vue';
 import { onLoad } from '@dcloudio/uni-app';
 import { getUserList } from '@/api/common/index';
-import type { ApprovalUser } from '@/api/common/type';
+import { omitEmpty } from '@/utils/common';
+import type { ApprovalUser, ApprovalUserListForm } from '@/api/common/type';
+import eventBus from '@/utils/eventBus';
+
+import { useApproverSelector } from '@/hooks/useApproverSelector';
+import { deepClone } from 'sard-uniapp';
+
+const { selectedUsers, toggleUser, isSelected, emitSelected } = useApproverSelector();
+
+const loadingBtn = ref(false);
+const disabledBtn = ref(false);
 
 const userList = ref<ApprovalUser[]>([]);
 
-const selectedIds = ref<number[]>([]);
-
-const toggleUser = (id: number) => {
-  const index = selectedIds.value.indexOf(id);
-  if (index > -1) {
-    selectedIds.value.splice(index, 1);
-  } else {
-    selectedIds.value.push(id);
-  }
-};
+const searchForm = ref<ApprovalUserListForm>({
+  userName: '',
+  userNum: ''
+});
 
 const confirmSelect = () => {
-  const pages = getCurrentPages();
-  const prevPage = pages[pages.length - 2];
-
-  if (prevPage) {
-    (prevPage as any).onSelectApprovers?.(selectedIds.value);
-  }
-
+  emitSelected();
   uni.navigateBack();
 };
 
 const row_id = ref(0);
 
+const selectedIds = ref<number[]>([]);
+
 onLoad((options) => {
-  console.log('options', options);
-  row_id.value = +options.row_id;
+  row_id.value = +options?.row_id;
+
+  if (options!.selected_ids) {
+    const idArr = (options!.selected_ids as string).split(',').map((id) => +id);
+    selectedIds.value = idArr;
+  }
 });
+
+const handelSearch = () => {
+  loadingBtn.value = true;
+  disabledBtn.value = true;
+  const raw = deepClone(searchForm.value);
+  const param = omitEmpty(raw);
+
+  getUserList({ approvalId: row_id.value, type: 2, ...param })
+    .then((res) => {
+      userList.value = res;
+    })
+    .finally(() => {
+      loadingBtn.value = false;
+      disabledBtn.value = false;
+    });
+};
 
 onMounted(async () => {
   const res = await getUserList({ approvalId: row_id.value, type: 2 });
 
-  const fakeList = Array.from({ length: 20 }, (_, i) => ({
-    ...res[0], // 用第一个数据为模板克隆（或你可以创建空对象）
-    id: Date.now() + i, // 确保 ID 唯一
-    userId: 100000 + i,
-    userName: `测试用户${i + 1}`,
-    userNum: `J${10000 + i}`
-  }));
+  userList.value = res;
 
-  userList.value = [...res, ...fakeList];
-  // userList.value = res;
+  selectedUsers.value = userList.value.filter((user) => selectedIds.value.includes(user.id));
 });
 </script>
 
 <style scoped lang="scss">
 .page-container {
   @include flex(column);
+
   height: 100vh;
 
   .top {
@@ -111,17 +126,23 @@ onMounted(async () => {
 
   .search {
     @include flex(row);
+    padding: 0 32rpx;
 
-    .common-search {
-      flex: 1/5;
+    :deep(.sar-input) {
+      height: 60rpx;
+      width: calc(100vw / 2.8);
+      margin-right: 28rpx;
+      font-size: $font-size-sm;
     }
   }
 
   .content {
-    flex: 1;
+    // flex: 1;
     display: flex;
     flex-direction: column;
     padding: 16rpx 25rpx;
+    height: calc(100% - var(--status-bar-height) - 100rpx - 60rpx - 100rpx);
+    overflow: hidden;
 
     .title {
       @include text-style($font-size-lg, #1d2129, 600);
@@ -130,13 +151,9 @@ onMounted(async () => {
     }
 
     .list-wrapper {
-      flex: 1;
-      overflow: hidden;
+      // flex: 1;
 
-      scroll-view {
-        height: 100%;
-        width: 100%;
-      }
+      overflow: hidden;
     }
   }
 

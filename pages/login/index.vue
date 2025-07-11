@@ -10,109 +10,101 @@
       <sar-button type="default" @click="startFaceLogin">统一登录入口</sar-button>
     </view>
     <sar-toast-agent />
+    <DebugLogDialog ref="debugLogDialogRef" />
   </view>
 </template>
 
 <script lang="ts" setup>
-import { onMounted, onUnmounted } from 'vue';
+import { ref, onMounted, onUnmounted } from 'vue';
+import { toast } from 'sard-uniapp';
+import { showDebugToast } from '@/utils/debugToast';
+import DebugLogDialog from '@/components/DebugLogDialog/index.vue';
+import { loginWithToken } from '@/utils/loginHelper';
+import { BROADCAST_ACTION } from '@/constants/broadcastActions/index';
+//@ts-ignore
+import { startFaceAuthApp } from '@/utils/faceAuthLauncher';
+//@ts-ignore
+import { registerAndroidBroadcast, unregisterAndroidBroadcast } from '@/utils/androidBroadcast';
 
-const action = 'com.example.myapp.FACE_LOGIN_RESULT';
+const debugLogDialogRef = ref();
 
-const isPkgInstalled = () => {
-  const context = plus.android.runtimeMainActivity();
-  const PackageManager = plus.android.importClass('android.content.pm.PackageManager');
-  const packageManager = context.getPackageManager();
-  try {
-    const info = packageManager.getApplicationInfo('com.ccf.facelogin', 0);
-    return info != null;
-  } catch (e) {
-    return false;
-  }
+const ACTION = BROADCAST_ACTION.FACE_LOGIN_RESULT;
+
+const sendData = {
+  appId: 'F17C31789C8141EFE055000000000001',
+  packageName: 'uni.app.UNI0958BAB',
+  ation: ACTION,
+  isLiving: true
 };
 
 const startFaceLogin = () => {
-  const main = plus.android.runtimeMainActivity();
-  const Intent = plus.android.importClass('android.content.Intent');
-  const ComponentName = plus.android.importClass('android.content.ComponentName');
-  const Gson = plus.android.importClass('com.google.gson.Gson');
-
-  if (!isPkgInstalled()) {
-    uni.showToast({ title: '请先安装人脸认证APP', icon: 'none' });
-    return;
-  }
-
-  const bean = {
-    appId: 'ceshi2018',
-    packageName: 'cn.com.test',
-    action: action,
-    isLiving: true
-  };
-
-  const gson = new Gson();
-  const jsonStr = gson.toJson(bean);
-
-  const intent = new Intent(Intent.ACTION_MAIN);
-  intent.addCategory(Intent.CATEGORY_LAUNCHER);
-  intent.putExtra('data', jsonStr);
-  const cn = new ComponentName('com.ccf.facelogin', 'com.ccf.facelogin.CheckActivity');
-  intent.setComponent(cn);
-
-  try {
-    main.startActivity(intent);
-  } catch (e) {
-    uni.showToast({ title: '无法打开人脸认证APP', icon: 'none' });
-  }
-};
-
-const registerBroadcastReceiver = () => {
-  const main = plus.android.runtimeMainActivity();
-  const IntentFilter = plus.android.importClass('android.content.IntentFilter');
-  const BroadcastReceiver = plus.android.importClass('android.content.BroadcastReceiver');
-
-  const receiver = plus.android.implements('android.content.BroadcastReceiver', {
-    onReceive: (context, intent) => {
-      const data = intent.getStringExtra('data');
-      if (data) {
-        try {
-          const result = JSON.parse(data);
-          if (result.code === 10000) {
-            const { token, UserInfo } = result.data;
-            uni.showToast({ title: `登录成功: ${UserInfo.name}`, icon: 'success' });
-            uni.setStorageSync('token', token);
-            uni.setStorageSync('userInfo', UserInfo);
-            uni.navigateTo({ url: '/pages/home/home' });
-          } else {
-            uni.showToast({ title: result.errMsg || `错误码: ${result.code}`, icon: 'none' });
-          }
-        } catch (e) {
-          uni.showToast({ title: '解析结果失败', icon: 'none' });
+  showDebugToast('准备启动人脸认证App');
+  if (
+    plus.runtime.isApplicationExist({
+      pname: 'com.ccf.facelogin'
+    })
+  ) {
+    startFaceAuthApp(sendData, ACTION);
+  } else {
+    uni.showModal({
+      title: '提示',
+      content: '您还没有此APP,去下载',
+      success: function (res) {
+        if (res.confirm) {
+          // plus.runtime.openURL('https://a.app.qq.com/o/simple.jsp?pkgname=com.tencent.mm', function (res) {
+          //   console.log(res);
+          // });
+        } else if (res.cancel) {
+          console.log('用户点击取消');
         }
       }
-    }
-  });
-
-  const filter = new IntentFilter();
-  filter.addAction(action);
-  main.registerReceiver(receiver, filter);
-  return receiver;
-};
-
-const unregisterBroadcastReceiver = (receiver) => {
-  const main = plus.android.runtimeMainActivity();
-  main.unregisterReceiver(receiver);
+    });
+  }
 };
 
 onMounted(() => {
-  const receiver = registerBroadcastReceiver();
-  uni.setStorageSync('broadcastReceiver', receiver);
+  showDebugToast('页面挂载，注册广播');
+  registerAndroidBroadcast(ACTION, (data: any) => {
+    showDebugToast(`收到广播数据: ${data}`);
+
+    if (debugLogDialogRef.value) {
+      debugLogDialogRef.value.addLog(`收到广播数据: ${data}`);
+      debugLogDialogRef.value.open();
+    }
+
+    try {
+      const result = JSON.parse(data);
+      showDebugToast(`解析结果 code=${result.code}`);
+      if (result.code === 10000) {
+        const { token, UserInfo } = result.data;
+        // 调用 loginHelper 处理登录接口调用和本地存储
+        uni.setStorageSync('token', token);
+        uni.setStorageSync('userInfo', UserInfo);
+        showDebugToast(`登录成功，用户: ${UserInfo.name} + 身份证: ${UserInfo.idcard} + 警号：${UserInfo.jh}`);
+        loginWithToken(UserInfo.idcard);
+        // showDebugToast(`登录接口返回${res}`);
+        // if (debugLogDialogRef.value) {
+        //   debugLogDialogRef.value.addLog(`登录成功，用户: ${UserInfo.name}`);
+        // }
+      } else {
+        const errMsg = result.errMsg || `错误码：${result.code}`;
+        showDebugToast(`登录失败: ${errMsg}`);
+        if (debugLogDialogRef.value) {
+          debugLogDialogRef.value.addLog(`登录失败: ${errMsg}`);
+        }
+      }
+    } catch (e) {
+      showDebugToast('返回数据解析失败');
+      if (debugLogDialogRef.value) {
+        debugLogDialogRef.value.addLog('返回数据解析失败');
+      }
+    }
+  });
 });
 
 onUnmounted(() => {
-  const receiver = uni.getStorageSync('broadcastReceiver');
-  if (receiver) {
-    unregisterBroadcastReceiver(receiver);
-    uni.removeStorageSync('broadcastReceiver');
-  }
+  showDebugToast('页面卸载，注销广播');
+  unregisterAndroidBroadcast();
 });
 </script>
 

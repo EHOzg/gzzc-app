@@ -5,7 +5,7 @@
         <view>
           待审批
           <view class="number">
-            <sar-count-to :value="extra?.pending_approval" />
+            <sar-count-to :value="total" />
           </view>
           条
         </view>
@@ -16,7 +16,7 @@
 
       <view class="right">
         <zui-svg-icon icon="approval-user-book" :height="12" :width="12" />
-        <text>批量审批</text>
+        <text @click="batchApproval">批量审批</text>
       </view>
     </view>
     <view class="content">
@@ -25,7 +25,7 @@
           <view class="list">
             <ApprovalCard v-for="item in list" :key="item.id" :title="item.approval_type" :statusVisible="!!item.is_multi_approval">
               <template #checkbox>
-                <sar-checkbox size="12px" :value="isChecked(item)" @update:value="toggleItem(item, $event)" />
+                <sar-checkbox size="12px" :checked="isChecked(item)" @update:checked="(val:any) => toggleItem(item, val)" />
               </template>
 
               <!-- 左上 标题 -->
@@ -35,7 +35,14 @@
 
               <!-- 右上按钮 -->
               <template #headerRight>
-                <sar-button type="default" root-class="btn" size="mini">审批</sar-button>
+                <sar-button
+                  type="default"
+                  root-class="slot-btn"
+                  size="mini"
+                  @click="toDetail(item.id, item.category, item.dz_record_id, item.dz_list_ids, item.show_approval_user)"
+                >
+                  审批
+                </sar-button>
               </template>
 
               <template #default>
@@ -63,6 +70,15 @@
       </ScrollList>
     </view>
   </view>
+  <sar-popout v-model:visible="popoutVisible" :show-footer="false" :show-close="false" @close="handleCancel">
+    <ApprovalFeedback ref="feedbackRef" :row_id="row_id" :row_ids="row_ids" :show_approval_user="show_approval_user" @submit="handleSubmit" />
+    <view class="btn-row">
+      <sar-button type="primary" @click="handleCancel">取消</sar-button>
+      <sar-button @click="submitFeedback" :loading="loadingbtn" :disabled="disabledbtn">提交</sar-button>
+    </view>
+  </sar-popout>
+
+  <sar-toast-agent />
 </template>
 
 <script lang="ts" setup>
@@ -71,19 +87,40 @@ import { usePaginatedList } from '@/hooks/usePaginatedList';
 import { useCheckboxList } from '@/hooks/useCheckboxList';
 import type { Item, _data } from '@/api/approval/type';
 import { approvalListAdapter } from '@/api/approval/adapters';
+import { getApproval } from '@/api/approval/index';
 import ScrollList from '@/components/ScrollList/index.vue';
 import ApprovalCard from '@/components/ApprovalCard/index.vue';
 import ApprovalContent from '@/components/ApprovalContent/index.vue';
 import StatusBlock from '@/components/StatusBlock/index.vue';
 import CardFooterInfo from '@/components/CardFooterInfo/index.vue';
+import ApprovalFeedback from '@/components/ApprovalFeedback/index.vue';
+import { useApprovalStore } from '@/stores/approval';
+import { toast } from 'sard-uniapp';
 
-const { list, loading, initialLoading, extra, loadMoreStatus, refresh, loadMore, setParams } = usePaginatedList<Item, _data, Omit<_data, 'list' | 'total_rows'>>(
+const { list, total, loading, initialLoading, extra, loadMoreStatus, refresh, loadMore, setParams } = usePaginatedList<Item, _data, Omit<_data, 'list' | 'total_rows'>>(
   approvalListAdapter.api,
   approvalListAdapter
 );
 
-const { isChecked, toggleItem, toggleAll, isAllSelected, checkedList, clear, reverse } = useCheckboxList(list, (item) => item.id);
+const { isChecked, toggleItem, toggleAll, isAllSelected, checkedKeys, checkedList, clear, reverse } = useCheckboxList(list, (item) => item.id);
 
+const panelHeight = ref(400);
+
+const popoutVisible = ref(false);
+
+const feedbackRef = ref();
+
+const row_id = ref(0);
+
+const row_ids = ref<number[]>([]);
+
+const show_approval_user = ref(false);
+
+const loadingbtn = ref(false);
+
+const disabledbtn = ref(false);
+
+const approvalStore = useApprovalStore();
 // const checkedMap = computed(() => {
 //   const map: Record<number, boolean> = {};
 //   list.value.forEach((item) => {
@@ -114,8 +151,6 @@ const clearSelection = () => {
 };
 
 const handleToggleAll = () => {
-  console.log('dianji');
-
   if (isAllSelected.value) {
     clearSelection();
   } else {
@@ -143,12 +178,73 @@ const onRefresh = async () => {
   }
 };
 
+const toDetail = (id: number, category: number, dz_record_id: number, dz_list_ids: string, show_approval_user: boolean) => {
+  uni.navigateTo({
+    url: `/pages/approval/details?target=${0}&id=${id}&category=${category}&dz_record_id=${dz_record_id}&dz_list_ids=${dz_list_ids}&show_approval_user=${show_approval_user}`
+  });
+};
+
+const batchApproval = () => {
+  if (checkedList.value.length <= 1) {
+    toast('请先选择多个申请');
+    return;
+  }
+
+  row_ids.value = checkedList.value.map((item) => item.id);
+
+  const firstWithApprovalUser = checkedList.value.find((item) => item.show_approval_user === true);
+
+  show_approval_user.value = !!firstWithApprovalUser;
+
+  const approvalUserId = firstWithApprovalUser?.id ?? null;
+
+  row_id.value = approvalUserId!;
+
+  popoutVisible.value = true;
+
+  console.log('checkedKeys', checkedList.value.length);
+};
+
+const handleSubmit = (data: { status: boolean; approvers: number[]; reason: string }) => {
+  const param = {
+    approval: data.status,
+    approver: data.approvers,
+    idList: row_ids.value,
+    reason: data.reason
+  };
+  getApproval(param)
+    .then(() => {
+      toast.success('操作成功');
+      popoutVisible.value = false;
+      refresh();
+    })
+    .finally(() => {
+      disabledbtn.value = false;
+      disabledbtn.value = false;
+    });
+};
+
+const handleCancel = () => {
+  feedbackRef.value.resetForm();
+
+  popoutVisible.value = false;
+};
+
+const submitFeedback = () => {
+  console.log('提交');
+  feedbackRef.value?.submit();
+};
+
 onMounted(async () => {
   setParams({ approval_status: '0' });
-
-  console.log('extra', extra);
-  // await refresh();
+  setTimeout(() => {
+    if (extra.value) {
+      approvalStore.setExtra(extra.value);
+    }
+  }, 1000);
 });
+
+defineExpose({ setParams });
 </script>
 
 <style lang="scss" scoped>
@@ -201,9 +297,26 @@ onMounted(async () => {
     }
   }
 
-  .btn {
+  .slot-btn {
     height: 40rpx;
     border-radius: 20rpx;
   }
+}
+
+.btn-row {
+  display: flex;
+  padding: 20rpx 32rpx;
+  background-color: #fff;
+  border-top: 1px solid #eee;
+  z-index: 1;
+
+  .sar-button {
+    flex: 1;
+    margin: 0 8rpx;
+  }
+}
+
+:deep(.sar-popout__header_loose) {
+  height: 0px;
 }
 </style>

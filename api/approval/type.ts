@@ -1,9 +1,11 @@
 export interface param {
   approval_status: string;
-  approval_type: string;
+  approval_type?: number;
   page: 1;
   page_size: 10;
-  submitter: string;
+  submitter?: string;
+  end_time?: string;
+  start_time?: string;
 }
 export type Info = {
   approval_time: string;
@@ -44,6 +46,7 @@ export type _data = {
   total_pages: number;
   pending_approval: number;
   approved: number;
+  my_submit: number;
 };
 
 // 详情
@@ -152,4 +155,12 @@ export interface PoliceInfoDTO {
   policeName: string;
   policeNum: string;
   policePhone: string;
+}
+
+// 审批
+export interface param_approval {
+  approval: boolean;
+  approver: number[];
+  id: number | number[];
+  reason: string;
 }

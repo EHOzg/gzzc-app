@@ -87,3 +87,23 @@ export const openFile = (url: string) => {
     });
   }
 };
+
+/**
+ * 从对象中剔除值为空（undefined/null/空字符串）的字段。
+ *
+ * @param obj - 原始对象
+ * @returns 剔除空值后的新对象（不会修改原对象）
+ *
+ * @example
+ * omitEmpty({ a: 1, b: '', c: undefined }) // => { a: 1 }
+ */
+export const omitEmpty = <T extends Record<string, any>>(obj: T): Partial<T> => {
+  const result = {} as Partial<T>;
+  Object.keys(obj).forEach((key) => {
+    const value = obj[key];
+    if (value !== undefined && value !== null && value !== '') {
+      result[key as keyof T] = value;
+    }
+  });
+  return result;
+};

@@ -21,6 +21,48 @@ export interface SectionConfig {
 }
 
 /**
+ * tab标签配置
+ */
+
+export const tabList: { name: string; label: string; count: number }[] = [
+  { name: '0', label: '待审批', count: 0 },
+  { name: '1', label: '已审批', count: 0 },
+  { name: '2', label: '我提交的', count: 0 }
+];
+
+/**
+ * 搜索按钮配置
+ */
+export const searchButtons = [
+  { label: '日期', icon: 'approval-calendar', suffixIcon: 'approval-arrow-down' },
+  { label: '类型', icon: 'approval-type' }
+];
+
+/**
+ * 搜索类型配置
+ */
+export const typeColumns: string[] = ['接处警审批申请', '追赃挽损审批申请', '重大敏感线索审批申请', '调证审批申请'];
+
+export const typeColumnsMap: { approval_type: number; label: string }[] = [
+  {
+    approval_type: 1,
+    label: '接处警审批申请'
+  },
+  {
+    approval_type: 2,
+    label: '追赃挽损审批申请'
+  },
+  {
+    approval_type: 101,
+    label: '重大敏感线索审批申请'
+  },
+  {
+    approval_type: 100,
+    label: '调证审批申请'
+  }
+];
+
+/**
  * 卡片底部字段展示配置
  */
 export const cardFooterFields: { icon: string; target: keyof BasicInfo }[] = [

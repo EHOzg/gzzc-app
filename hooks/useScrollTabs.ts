@@ -29,7 +29,6 @@ export function useScrollTabs(initialTabList: TabOption[]) {
     if (isScrollingToTarget.value) return;
 
     const scrollTop = event.detail.scrollTop;
-    console.log('scrollTop', scrollTop);
     const baseLine = scrollTop + 200; // 设置参考线位置（例如距离顶部 200px）
 
     uni
@@ -42,8 +41,7 @@ export function useScrollTabs(initialTabList: TabOption[]) {
 
         for (let i = 0; i < rects.length; i++) {
           const rect = rects[i];
-          console.log('rect', rect);
-          if (rect.top <= baseLine) {
+          if (rect.top! <= baseLine) {
             activeIndex = i;
           }
         }

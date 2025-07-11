@@ -5,7 +5,7 @@
         <view>
           已查询
           <view class="number">
-            <sar-count-to :value="extra?.approved" />
+            <sar-count-to :value="total" />
           </view>
           条
         </view>
@@ -23,7 +23,9 @@
 
               <!-- 右上按钮 -->
               <template #headerRight>
-                <sar-button type="primary" root-class="btn" size="mini" @click="toDetail(item.id, item.category, item.dz_record_id, item.dz_list_ids)">查看</sar-button>
+                <sar-button type="primary" root-class="btn" size="mini" @click="toDetail(item.id, item.category, item.dz_record_id, item.dz_list_ids, item.show_approval_user)">
+                  查看
+                </sar-button>
               </template>
 
               <template #default>
@@ -64,36 +66,16 @@ import ApprovalCard from '@/components/ApprovalCard/index.vue';
 import ApprovalContent from '@/components/ApprovalContent/index.vue';
 import StatusBlock from '@/components/StatusBlock/index.vue';
 import CardFooterInfo from '@/components/CardFooterInfo/index.vue';
+import { useApprovalStore } from '@/stores/approval';
 
-const { list, loading, initialLoading, extra, loadMoreStatus, refresh, loadMore, setParams } = usePaginatedList<Item, _data, Omit<_data, 'list' | 'total_rows'>>(
+const { list, total, loading, initialLoading, extra, loadMoreStatus, refresh, loadMore, setParams } = usePaginatedList<Item, _data, Omit<_data, 'list' | 'total_rows'>>(
   approvalListAdapter.api,
   approvalListAdapter
 );
 
 const { isChecked, toggleItem, toggleAll, isAllSelected, checkedList, clear, reverse } = useCheckboxList(list, (item) => item.id);
 
-// const checkedMap = computed(() => {
-//   const map: Record<number, boolean> = {};
-//   list.value.forEach((item) => {
-//     map[item.id] = isChecked(item);
-//   });
-//   return map;
-// });
-
-// watch(list, () => {
-//   // 初始化勾选状态
-//   list.value.forEach((item) => {
-//     if (!(item.id in checkedMap)) {
-//       checkedMap[item.id] = false;
-//     }
-//   });
-// });
-
-// const updateChecked = (item: Item, val: boolean) => {
-//   if (isChecked(item) !== val) {
-//     toggleItem(item, val);
-//   }
-// };
+const approvalStore = useApprovalStore();
 
 const doneText = ref('');
 
@@ -102,8 +84,6 @@ const clearSelection = () => {
 };
 
 const handleToggleAll = () => {
-  console.log('dianji');
-
   if (isAllSelected.value) {
     clearSelection();
   } else {
@@ -131,18 +111,24 @@ const onRefresh = async () => {
   }
 };
 
-const toDetail = (id: number, category: number, dz_record_id: number, dz_list_ids: string) => {
+const toDetail = (id: number, category: number, dz_record_id: number, dz_list_ids: string, show_approval_user: boolean) => {
   uni.navigateTo({
-    url: `/pages/approval/details?id=${id}&category=${category}&dz_record_id=${dz_record_id}&dz_list_ids=${dz_list_ids}`
+    url: `/pages/approval/details?target=${1}&id=${id}&category=${category}&dz_record_id=${dz_record_id}&dz_list_ids=${dz_list_ids}&show_approval_user=${show_approval_user}`
   });
 };
 
 onMounted(async () => {
   setParams({ approval_status: '1' });
 
-  console.log('extra', extra);
-  // await refresh();
+  setTimeout(() => {
+    console.log('extra after timeout', extra.value);
+    if (extra.value) {
+      approvalStore.setExtra(extra.value);
+    }
+  }, 1000);
 });
+
+defineExpose({ setParams });
 </script>
 
 <style lang="scss" scoped>

@@ -66,14 +66,14 @@ const requestInterceptor = (options: RequestOptions): RequestOptions => {
     const user = uni.getStorageSync('user');
     let token = '';
 
-    try {
-      const userInfo = typeof user === 'string' ? JSON.parse(user) : user;
-      token = userInfo?.token || '';
-    } catch (e) {
-      console.warn('获取用户信息失败:', e);
-    }
+    // try {
+    //   const userInfo = typeof user === 'string' ? JSON.parse(user) : user;
+    //   token = userInfo?.token || '';
+    // } catch (e) {
+    //   console.warn('获取用户信息失败:', e);
+    // }
 
-    token = 'eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJ1aWQiOjY3LCJsb2dpblRpbWUiOjE3NTIwNTQ4NjMxODIsInBsYXRmb3JtVHlwZSI6MX0.vtEBEQztS5cW4LER15L1SBwrGyWYcIyb9KWYqAkmDBI';
+    token = 'eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJ1aWQiOjMwNTEzLCJsb2dpblRpbWUiOjE3NTIyMDUxMjI3NzQsInBsYXRmb3JtVHlwZSI6MX0.Z5U53Ry7wS5z20KBlapl_qbKCn4YgG9JRZC1cXURHtM';
 
     if (token) {
       options.header = {

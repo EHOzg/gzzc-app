@@ -6,57 +6,156 @@
       <view class="title">审批中心</view>
     </view>
 
-    <sar-tabs v-model:current="current">
-      <sar-tab v-for="tab in tabList" :key="tab.name" :name="tab.name" :title="`${tab.label}(${tab.count})`" />
+    <sar-tabs v-model:current="current" @change="handelTabChange">
+      <sar-tab v-for="tab in initTabList" :key="tab.name" :name="tab.name" :title="`${tab.label}(${tab.count})`" />
     </sar-tabs>
 
     <view class="search">
-      <sar-button v-for="btn in searchButtons" :key="btn.label" root-class="btn" inline type="mild" size="mini" color="#1F2024">
+      <sar-button v-for="btn in searchButtonsList" :key="btn.label" root-class="btn" inline type="mild" size="mini" color="#1F2024" @click="handelClick(btn.icon)">
         <template #default>
           <zui-svg-icon :icon="btn.icon" :height="10" :width="10" />
           <text class="btn-text">{{ btn.label }}</text>
-          <zui-svg-icon v-if="btn.suffixIcon" :icon="btn.suffixIcon" :height="10" :width="10" />
+          <!-- <zui-svg-icon v-if="btn.suffixIcon" :icon="btn.suffixIcon" :height="10" :width="10" /> -->
         </template>
       </sar-button>
 
-      <sar-input root-style="search-input" size="mini" placeholder="请输入" clearable>
+      <sar-input root-style="search-input" size="mini" placeholder="请输入提交人" clearable v-model="filterPramas.submitter">
         <template #append>
-          <zui-svg-icon icon="common-search" :height="17" :width="17" />
+          <zui-svg-icon icon="common-search" :height="17" :width="17" @click="search" />
         </template>
       </sar-input>
     </view>
 
     <view class="tab-content">
-      <component :is="tabComponentMap[current]" />
+      <component :is="tabComponentMap[current]" ref="tabContent" />
     </view>
+
+    <TimeRangePickerPopup v-model:visible="timeVisible" @confirm="timeOnConfirm" />
+
+    <sar-picker-popout v-model="typeValue" v-model:visible="typeVisible" title="请选择" :columns="typeColumns" @change="onTypeChange" />
   </view>
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue';
+import { ref, Ref, watch } from 'vue';
+import { storeToRefs } from 'pinia';
 import PendingTab from './components/PendingTab/index.vue';
 import ApprovedTab from './components/ApprovedTab/index.vue';
 import SubmittedTab from './components/SubmittedTab/index.vue';
+import TimeRangePickerPopup from '@/components/TimeRangePickerPopup/index.vue';
+import { useApprovalStore } from '@/stores/approval';
+import { tabList, searchButtons, typeColumns, typeColumnsMap } from '@/constants/approval/index';
+
+import type { param } from '@/api/approval/type';
+import { cloneDeep } from 'lodash';
+
+type search_param = Omit<param, 'page' | 'page_size'>;
+
+const tabContent = ref();
+
+const approvalStore = useApprovalStore();
+
+const { extra } = storeToRefs(approvalStore);
 
 const current = ref('0');
 
-const tabList = ref([
-  { name: '0', label: '待审批', count: 139 },
-  { name: '1', label: '已审批', count: 2098 },
-  { name: '2', label: '我提交的', count: 2098 }
-]);
+const typeValue = ref(0);
 
-// 搜索按钮列表
-const searchButtons = [
-  { label: '日期', icon: 'approval-calendar', suffixIcon: 'approval-arrow-down' },
-  { label: '类型', icon: 'approval-type' }
-];
+const timeVisible = ref(false);
+
+const typeVisible = ref(false);
+
+const initTabList = ref(tabList);
+
+const searchButtonsList = ref(searchButtons);
+
+const handelTabChange = (value: string) => {
+  filterPramas.value = {
+    end_time: '',
+    start_time: '',
+    approval_status: value,
+    approval_type: 0,
+    submitter: ''
+  };
+
+  // 重置
+  const target_calendar = searchButtonsList.value.find((item) => item.icon === 'approval-calendar');
+  if (target_calendar) {
+    target_calendar.label = '日期';
+  }
+
+  const target_type = searchButtonsList.value.find((item) => item.icon === 'approval-type');
+  if (target_type) {
+    target_type.label = '类型';
+  }
+};
+
+const filterPramas = ref<search_param>({
+  end_time: '',
+  start_time: '',
+  approval_status: '0',
+  approval_type: 0,
+  submitter: ''
+});
 
 const tabComponentMap: Record<string, any> = {
   '0': PendingTab,
   '1': ApprovedTab,
   '2': SubmittedTab
 };
+
+const handelClick = (icon: string) => {
+  switch (icon) {
+    case 'approval-calendar':
+      timeVisible.value = true;
+      break;
+    case 'approval-type':
+      typeVisible.value = true;
+      break;
+    default:
+      console.warn('未处理的点击标签');
+  }
+};
+
+const timeOnConfirm = (range: [string, string]) => {
+  filterPramas.value.start_time = range[0];
+  filterPramas.value.end_time = range[1];
+  const target = searchButtonsList.value.find((item) => item.icon === 'approval-calendar');
+  if (target) {
+    target.label = '已选择';
+  }
+};
+
+const onTypeChange = (value: string) => {
+  const target = searchButtonsList.value.find((item) => item.icon === 'approval-type');
+  if (target) {
+    target.label = value.length > 4 ? value.slice(0, 4) + '...' : value;
+  }
+  const type = typeColumnsMap.find((itm) => itm.label === value);
+  filterPramas.value.approval_type = type!.approval_type;
+};
+
+const search = () => {
+  const param = cloneDeep(filterPramas.value);
+  if (!param.approval_type) delete param.approval_type;
+  if (!param.end_time) delete param.end_time;
+  if (!param.start_time) delete param.start_time;
+  if (!param.submitter) delete param.submitter;
+  tabContent.value.setParams({ ...param });
+};
+
+watch(
+  extra,
+  (val) => {
+    if (!val) return;
+    initTabList.value = [
+      { name: '0', label: '待审批', count: val.pending_approval ?? 0 },
+      { name: '1', label: '已审批', count: val.approved ?? 0 },
+      { name: '2', label: '我提交的', count: val.my_submit ?? 0 }
+    ];
+  },
+  { immediate: true }
+);
 </script>
 
 <style lang="scss" scoped>
@@ -77,7 +176,7 @@ const tabComponentMap: Record<string, any> = {
 
     .btn {
       height: 60rpx;
-      width: 160rpx;
+      width: 220rpx;
       margin-right: 12rpx;
     }
 
@@ -90,6 +189,11 @@ const tabComponentMap: Record<string, any> = {
     .search-input {
       @include text-style(12rpx);
     }
+
+    :deep(.sar-input) {
+      height: 60rpx;
+      font-size: $font-size-sm;
+    }
   }
 
   .tab-content {
@@ -98,11 +202,6 @@ const tabComponentMap: Record<string, any> = {
 
   :deep(.sar-tabs__tab_current) {
     color: #006ffd;
-  }
-
-  :deep(.sar-input) {
-    height: 60rpx;
-    font-size: $font-size-sm;
   }
 }
 </style>

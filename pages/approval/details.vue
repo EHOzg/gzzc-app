@@ -25,7 +25,7 @@
             </template>
 
             <template v-else>
-              {{ field.render ? display(field.render(details_data)) : display(get(details_data, field.key)) }}
+              {{ renderFieldValue(field) }}
             </template>
           </LabelValueItem>
         </view>
@@ -120,6 +120,7 @@
             </LabelValueItem>
           </view>
         </template>
+
         <template v-else-if="section.title === '佐证材料'">
           <view class="doc-section">
             <LabelValueItem label="材料附件">
@@ -155,41 +156,61 @@
       </view>
     </scroll-view>
 
-    <!-- 底部信息  -->
-    <!-- 底部操作区 -->
-    <ApprovalFeedback v-model:height="panelHeight" @submit="handleSubmit" :row_id="row_id" />
-    <view class="footer-wrap">
-      <!-- 悬浮审批反馈面板 -->
-
-      <!-- 操作按钮 -->
-      <view class="btn-row">
-        <sar-button type="primary" @click="handleCancel">取消</sar-button>
-        <sar-button @click="submitFeedback">提交</sar-button>
+    <template v-if="!target">
+      <ApprovalFeedback ref="feedbackRef" v-model:height="panelHeight" @submit="handleSubmit" :row_id="row_id" :show_approval_user="show_approval_user" />
+      <view class="footer-wrap">
+        <view class="btn-row">
+          <sar-button type="primary" @click="handleCancel">取消</sar-button>
+          <sar-button @click="submitFeedback" :loading="loading" :disabled="disabled">提交</sar-button>
+        </view>
       </view>
-    </view>
+    </template>
   </view>
+
+  <sar-toast-agent />
 </template>
 
 <script setup lang="ts">
 import { ref, computed, watch } from 'vue';
-import { onLoad } from '@dcloudio/uni-app';
+import { onLoad, onUnload } from '@dcloudio/uni-app';
 import { tabList_513, tabList_9, sectionFieldMap_513, sectionFieldMap_9, docLabelMap, specialIdentityMap } from '@/constants/approval/index';
-import { get } from 'lodash';
+import { cloneDeep, get } from 'lodash';
 import { display, previewImage, mapEnumValue, isImageFile, openFile } from '@/utils/common';
 import { useScrollTabs } from '@/hooks/useScrollTabs';
-import { getApprovalDetail } from '@/api/approval/index';
-
+import { getApprovalDetail, getApproval } from '@/api/approval/index';
+import { toast } from 'sard-uniapp';
 import LabelValueItem from '@/components/LabelValueItem/index.vue';
 import SectionBlock from '@/components/SectionBlock/index.vue';
 import ApprovalFeedback from '@/components/ApprovalFeedback/index.vue';
 
 import type { DetailVO } from '@/api/approval/type';
+import type { ApprovalUser } from '@/api/common/type';
+
+import { getCaseCategoryData, SearchCate } from '@/api/common/index';
+
+import eventBus from '@/utils/eventBus';
+
+const loading = ref(false);
+
+const disabled = ref(false);
+
+const feedbackRef = ref();
+
+const row_id = ref(0);
+
+// const is_multi_approval = ref(0);
+
+const show_approval_user = ref(false);
+
+const target = ref(0);
 
 const panelHeight = ref(120);
 
 const scrollTarget = ref('');
 
 const details_data = ref<DetailVO>();
+
+const caseCategoryList = ref<SearchCate[]>([]);
 
 const channelImpl = computed(() => get(details_data.value, 'channelImpl', ''));
 
@@ -201,6 +222,8 @@ const tabList = computed(() => {
   return isBiaojiu.value ? tabList_513 : tabList_9;
 });
 
+const selectedUsers = ref<ApprovalUser[]>([]);
+
 const { onScroll, current } = useScrollTabs(tabList.value);
 
 const onTabChange = (index: number) => {
@@ -208,25 +231,86 @@ const onTabChange = (index: number) => {
 };
 
 const handleCancel = () => {
-  // 返回或关闭逻辑
   uni.navigateBack();
 };
 
+const handleSubmit = (data: { status: boolean; approvers: number[]; reason: string }) => {
+  loading.value = true;
+  disabled.value = true;
+  const param = {
+    approval: data.status,
+    approver: data.approvers,
+    id: row_id.value,
+    reason: data.reason
+  };
+  getApproval(param)
+    .then(() => {
+      toast.success('操作成功');
+      uni.redirectTo({
+        url: '/pages/approval/index'
+      });
+    })
+    .finally(() => {
+      loading.value = false;
+      disabled.value = false;
+    });
+};
+
 const submitFeedback = () => {
+  feedbackRef.value?.submit();
+
   // 可以调用子组件方法，或使用事件提交反馈数据
+  // console.log('');
 };
 
-const handleSubmit = (data) => {
-  console.log('反馈结果', data);
-  // 提交逻辑
+const onApproverSelect = (selectedUsers: ApprovalUser[]) => {
+  console.log('收到审批人ID:', selectedUsers);
 };
 
-const row_id = ref(0);
+const findCategoryNameById = (list: SearchCate[], id: number | string): string | undefined => {
+  for (const item of list) {
+    if (item.id === Number(id)) return item.name;
+    if (item.children?.length) {
+      const name = findCategoryNameById(item.children, id);
+      if (name) return name;
+    }
+  }
+};
+
+const getCaseCategoryName = (id: number | string | undefined): string => {
+  if (!id) return '无';
+  return findCategoryNameById(caseCategoryList.value, id) || '未知类别';
+};
+
+const renderFieldValue = (field: any): string => {
+  // 自定义渲染优先
+  if (field.render) return display(field.render(details_data.value));
+
+  // 特殊 key 处理
+  if (field.key === 'biaoJiuFormData.caseCategory') {
+    return display(getCaseCategoryName(get(details_data.value, field.key)));
+  }
+
+  // 默认处理
+  return display(get(details_data.value, field.key));
+};
 
 onLoad(async (options) => {
-  row_id.value = +options.id;
-  const res = await getApprovalDetail({ category: +options.category, id: +options.dz_record_id, dz_list_ids: options.dz_list_ids });
+  const list = await getCaseCategoryData();
+  console.log('list', list);
+  caseCategoryList.value = list;
+
+  row_id.value = +options!.id;
+  show_approval_user.value = options!.show_approval_user === 'true';
+  target.value = +options!.target;
+  const res = await getApprovalDetail({ category: +options!.category, id: +options!.dz_record_id, dz_list_ids: options!.dz_list_ids });
   details_data.value = res;
+  //审批人选择
+  eventBus.on('approval:select-approvers', onApproverSelect);
+});
+
+onUnload(() => {
+  eventBus.off('approval:select-approvers', onApproverSelect);
 });
 </script>
 
@@ -318,7 +402,7 @@ onLoad(async (options) => {
 
     :deep(.feedback-panel) {
       position: absolute;
-      bottom: 100rpx; // 浮在按钮上方一点
+      bottom: 100rpx;
       width: 100%;
       z-index: 10;
     }

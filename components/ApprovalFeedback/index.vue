@@ -1,102 +1,135 @@
 <template>
   <view class="feedback-panel">
     <view class="title">审批反馈</view>
-    <view class="panel-body">
-      <view class="form-item">
-        <text class="label required">审批状态：</text>
-        <view class="form-content">
-          <SegmentedControl v-model="status" :options="statusOptions" maxWidth="300rpx" />
-        </view>
-      </view>
-
-      <!-- 通过：二级审批人 -->
-      <view class="form-item" v-if="status === 'pass'">
-        <text class="label required">二级审批人：</text>
-        <view class="form-content approver-box">
-          <sar-button v-if="!approverList.length" root-class="btn" inline type="mild" size="mini" color="#1F2024" @click="handleSelectApprover">
-            <template #default>
-              <zui-svg-icon icon="common-plus" :height="10" :width="10" />
-              <text class="btn-text">添加审批人</text>
-            </template>
-          </sar-button>
-
-          <view v-else class="selected-list">
-            <view v-for="(user, i) in approverList" :key="i" class="user-tag" @click.stop>
-              {{ user.name }}
-              <text class="close-btn" @click.stop="removeApprover(i)">×</text>
-            </view>
+    <sar-form ref="formRef" :model="form" :rules="rules" label-width="160rpx">
+      <view class="panel-body">
+        <sar-form-item label="审批状态">
+          <view class="form-content">
+            <SegmentedControl v-model="form.status" :options="statusOptions" maxWidth="300rpx" />
           </view>
-        </view>
-      </view>
+        </sar-form-item>
 
-      <!-- 不通过：填写原因 -->
-      <view class="form-item" v-if="status === 'reject'">
-        <text class="label required">不通过原因：</text>
-        <view class="form-content">
-          <sar-input placeholder="请输入" type="textarea" />
-        </view>
+        <sar-form-item label="原因" name="reason">
+          <sar-input v-model="form.reason" type="textarea" placeholder="请输入" />
+        </sar-form-item>
+
+        <!-- 二级审批人（仅通过且多级审批） -->
+        <sar-form-item label="二级审批人" name="approvers" v-if="show_approval_user && form.status">
+          <view class="form-content approver-box">
+            <sar-button root-class="btn" inline type="mild" size="mini" color="#1F2024" @click="handleSelectApprover">
+              <template #default>
+                <zui-svg-icon icon="common-plus" :height="10" :width="10" />
+                <text class="btn-text">添加审批人</text>
+              </template>
+            </sar-button>
+
+            <template v-if="form.approvers.length">
+              <view class="selected-list">
+                <template v-for="(user, i) in form.approvers" :key="user.id">
+                  <view class="user-tag" @click.stop>
+                    {{ user.userName }}
+                    <text class="close-btn" @click.stop="removeApprover(i)">×</text>
+                  </view>
+                </template>
+              </view>
+            </template>
+          </view>
+        </sar-form-item>
       </view>
-    </view>
+    </sar-form>
   </view>
 </template>
 
 <script setup lang="ts">
-import { ref, defineEmits } from 'vue';
+import { ref, reactive, computed } from 'vue';
+import { onLoad, onUnload } from '@dcloudio/uni-app';
+import { toast, type FormExpose, type FormRules } from 'sard-uniapp';
 import SegmentedControl from '@/components/SegmentedControl/index.vue';
+import eventBus from '@/utils/eventBus';
+import type { ApprovalUser } from '@/api/common/type';
 
 const props = defineProps({
-  row_id: {
-    type: Number,
-    default: 0
-  }
+  row_id: { type: Number, default: 0 },
+  show_approval_user: { type: Boolean, default: false },
+  row_ids: { type: Array<Number>, default: [] }
 });
 
 const emit = defineEmits<{
-  (e: 'submit', payload: { status: 'pass' | 'reject'; approvers: any[]; reason: string }): void;
+  (e: 'submit', payload: { status: boolean; approvers: number[]; reason: string }): void;
 }>();
 
-const status = ref<'pass' | 'reject'>('pass');
-const statusIndex = ref(0);
-const reason = ref('');
-const approverList = ref<{ name: string; id: number }[]>([]);
-
+const formRef = ref<FormExpose>();
+const form = reactive<{
+  status: boolean;
+  reason: string;
+  approvers: ApprovalUser[];
+}>({
+  status: true,
+  reason: '',
+  approvers: []
+});
 const statusOptions = [
-  { label: '通过xx', value: 'pass' },
-  { label: '不通过', value: 'reject' }
+  { label: '通过xx', value: true },
+  { label: '不通过', value: false }
 ];
 
-const selectStatus = (value: 'pass' | 'reject', index: number) => {
-  status.value = value;
-  statusIndex.value = index;
+const rules: FormRules = {
+  reason: [{ required: true, message: '请输入原因', trigger: 'blur' }],
+  approvers: [
+    {
+      validator: (val: ApprovalUser[]) => {
+        if (props.show_approval_user && form.status && (!val || !val.length)) {
+          return '请选择二级审批人';
+        }
+        return true;
+      },
+      trigger: 'blur'
+    }
+  ]
 };
 
 const handleSelectApprover = () => {
+  const selectedIds = form.approvers.map((u) => u.id).join(',');
   uni.navigateTo({
-    url: `/pages/common/choose-user/index?row_id=${props.row_id}`
+    url: `/pages/common/choose-user/index?row_id=${props.row_id}&selected_ids=${selectedIds}`
   });
 };
 
 const removeApprover = (index: number) => {
-  approverList.value.splice(index, 1);
+  form.approvers.splice(index, 1);
 };
 
-// 父组件调用
-const submit = () => {
-  if (status.value === 'pass' && !approverList.value.length) {
-    return uni.showToast({ title: '请选择二级审批人', icon: 'none' });
+// 提交校验并传出数据
+const submit = async () => {
+  try {
+    await formRef.value?.validate();
+    emit('submit', {
+      status: form.status,
+      approvers: form.approvers.map((u) => u.id),
+      reason: form.reason
+    });
+  } catch (e) {
+    // 校验失败，toast 自动由 form-item 提供
   }
-  if (status.value === 'reject' && !reason.value.trim()) {
-    return uni.showToast({ title: '请输入不通过原因', icon: 'none' });
-  }
-
-  emit('submit', {
-    status: status.value,
-    approvers: approverList.value,
-    reason: reason.value
-  });
 };
 
-defineExpose({ submit });
+const handleApprovers = (users: ApprovalUser[]) => {
+  form.approvers = users;
+};
+
+const resetForm = () => {
+  formRef.value?.reset();
+};
+
+onLoad(() => {
+  eventBus.on('approval:select-approvers', handleApprovers);
+});
+
+onUnload(() => {
+  eventBus.off('approval:select-approvers', handleApprovers);
+});
+
+defineExpose({ submit, resetForm });
 </script>
 
 <style scoped lang="scss">
@@ -141,26 +174,6 @@ defineExpose({ submit });
 
       .placeholder {
         color: #86909c;
-      }
-
-      .selected-list {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 12rpx;
-
-        .user-tag {
-          background-color: #f0f0f0;
-          padding: 6rpx 12rpx;
-          border-radius: 8rpx;
-          font-size: 26rpx;
-          display: flex;
-          align-items: center;
-
-          .close-btn {
-            margin-left: 8rpx;
-            color: #888;
-          }
-        }
       }
     }
 
@@ -217,6 +230,27 @@ defineExpose({ submit });
     background-color: #ffffff;
 
     transition: transform 0.3s;
+  }
+
+  .selected-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12rpx;
+
+    .user-tag {
+      margin-top: 12rpx;
+      background-color: #f0f0f0;
+      padding: 6rpx 12rpx;
+      border-radius: 8rpx;
+      font-size: 26rpx;
+      display: flex;
+      align-items: center;
+
+      .close-btn {
+        margin-left: 8rpx;
+        color: #888;
+      }
+    }
   }
 }
 </style>

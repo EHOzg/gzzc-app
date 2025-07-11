@@ -55,6 +55,7 @@ export function usePaginatedList<T = any, P = any, E = any>(apiFn: (params: Reco
 
       total.value = extractedTotal;
       extra.value = extractedExtra;
+
       loadMoreStatus.value = list.value.length >= total.value ? 'complete' : 'incomplete';
     } catch (e) {
       loadMoreStatus.value = 'error';
@@ -79,6 +80,7 @@ export function usePaginatedList<T = any, P = any, E = any>(apiFn: (params: Reco
 
   return {
     list,
+    total,
     loading,
     initialLoading,
     extra,

@@ -1,5 +1,11 @@
 {
   "pages": [{
+      "path": "pages/login/index",
+      "style": {
+        "navigationStyle": "custom"
+      }
+    },
+    {
       "path": "pages/approval/index",
       "style": {
         "navigationStyle": "custom"
@@ -13,12 +19,6 @@
     },
     {
       "path": "pages/common/choose-user/index",
-      "style": {
-        "navigationStyle": "custom"
-      }
-    },
-    {
-      "path": "pages/login/index",
       "style": {
         "navigationStyle": "custom"
       }
