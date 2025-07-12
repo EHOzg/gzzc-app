@@ -27,7 +27,10 @@ export function startFaceAuthApp(payload, action = '') {
     }
 
     const pkg = 'com.ccf.facelogin';
-    const cls = 'com.ccf.facelogin.StartAuthActivity';
+    // 先跳转身份确认再跳人脸
+    // const cls = 'com.ccf.facelogin.StartAuthActivity';
+    // 直接跳人脸
+    const cls = 'com.ccf.facelogin.CheckActivity';
     const comp = new ComponentName(pkg, cls);
     intent.setComponent(comp);
 
