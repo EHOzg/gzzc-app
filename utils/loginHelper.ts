@@ -1,5 +1,6 @@
 import CryptoJS from 'crypto-js';
 import { app_login } from '@/api/login/index';
+import { showDebugToast } from '@/utils/debugToast';
 
 const AES_KEY_BASE64 = process.env.NODE_ENV === 'development' ? 'SB8NvaBJEglJltRczLaSvNZlXUN2qs71vcTUKEN2iJM=' : 'KtlPh9ZVePQDE5Y22Lj4czCLBEGvPpZ7tjPN7yhc+LU=';
 
@@ -38,6 +39,7 @@ export function generateIvBase64(): string {
     return iv.toString(CryptoJS.enc.Base64);
   } catch (e) {
     console.error('generateIvBase64 error:', e);
+    showDebugToast(`generateIvBase64 error:${e}`);
     return '';
   }
 }
@@ -47,16 +49,21 @@ export function generateIvBase64(): string {
  * @param idcard 身份证号
  */
 export async function loginWithToken(idcard: string) {
+  showDebugToast('开始登录');
   // 生成随机IV
   const ivBase64 = generateIvBase64();
   console.log('ivBase64', ivBase64);
+  showDebugToast(`ivBase64:${ivBase64}`);
   // 明文格式：身份证 + '$_$' + 10位时间戳
   const timestamp10 = Math.floor(Date.now() / 1000).toString();
   console.log('timestamp10', timestamp10);
-  const plainText = `${idcard}$_$${timestamp10}`;
+  showDebugToast(`timestamp10:${timestamp10}`);
+  const plainText = `${idcard}$_$${idcard}`;
+  showDebugToast(`plainText:${plainText}`);
   // 加密 tokenRaw
   const encryptedToken = aesEncrypt(plainText, AES_KEY_BASE64, ivBase64);
   console.log('encryptedToken', encryptedToken);
+  showDebugToast(`encryptedToken:${encryptedToken}`);
   // 构造登录参数
   const loginParams = {
     iv: ivBase64,
@@ -67,7 +74,7 @@ export async function loginWithToken(idcard: string) {
   };
   console.log('loginParams', loginParams);
   console.log('开始接口调用');
-
+  showDebugToast(`开始接口调用:${loginParams}`);
   app_login(loginParams)
     .then((res) => {
       console.log('登录成功');
