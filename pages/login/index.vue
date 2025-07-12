@@ -40,7 +40,7 @@ const sendData = {
 };
 
 const startFaceLogin = () => {
-  showDebugToast('准备启动人脸认证App');
+  // showDebugToast('准备启动人脸认证App');
   if (
     plus.runtime.isApplicationExist({
       pname: 'com.ccf.facelogin'
@@ -77,12 +77,12 @@ onMounted(() => {
 
     try {
       const result = JSON.parse(data);
-      showDebugToast(`解析结果 code=${result.code}`);
+      // showDebugToast(`解析结果 code=${result.code}`);
       if (result.code === 10000) {
         const { UserInfo } = result.data;
         // 调用 loginHelper 处理登录接口调用和本地存储
         uni.setStorageSync('userInfo', UserInfo);
-        showDebugToast(`登录成功，用户: ${UserInfo.name} + 身份证: ${UserInfo.idcard} + 警号：${UserInfo.jh}`);
+        // showDebugToast(`登录成功，用户: ${UserInfo.name} + 身份证: ${UserInfo.idcard} + 警号：${UserInfo.jh}`);
         loginWithToken(UserInfo.idcard);
         // showDebugToast(`登录接口返回${res}`);
         // if (debugLogDialogRef.value) {
@@ -90,16 +90,16 @@ onMounted(() => {
         // }
       } else {
         const errMsg = result.errMsg || loginErrorMessages[result.code] || `未知错误: ${result.code}`;
-        showDebugToast(`登录失败: ${errMsg}`);
-        if (debugLogDialogRef.value) {
-          debugLogDialogRef.value.addLog(`登录失败: ${errMsg}`);
-        }
+        // showDebugToast(`登录失败: ${errMsg}`);
+        // if (debugLogDialogRef.value) {
+        //   debugLogDialogRef.value.addLog(`登录失败: ${errMsg}`);
+        // }
       }
     } catch (e) {
-      showDebugToast('返回数据解析失败');
-      if (debugLogDialogRef.value) {
-        debugLogDialogRef.value.addLog('返回数据解析失败');
-      }
+      // showDebugToast('返回数据解析失败');
+      // if (debugLogDialogRef.value) {
+      //   debugLogDialogRef.value.addLog('返回数据解析失败');
+      // }
     }
   });
 });

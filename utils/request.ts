@@ -1,6 +1,5 @@
 import { baseURL } from '@/api/index';
 import { type ResponseData, type CustomError, type RequestOptions } from '@/type/index';
-import { showDebugToast } from '@/utils/debugToast';
 
 const getBaseURL = () => {
   // #ifdef H5
@@ -130,7 +129,6 @@ export const request = <T = any>(options: RequestOptions): Promise<T> => {
     },
     url: config.baseURL + options.url
   };
-  showDebugToast(`url: ${mergedOptions.url}`);
   const finalOptions = requestInterceptor(mergedOptions);
 
   return new Promise((resolve, reject) => {
