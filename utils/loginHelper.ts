@@ -79,12 +79,15 @@ export async function loginWithToken(idcard: string) {
     .then((res) => {
       console.log('登录成功');
       uni.setStorageSync('token', res.token);
+      showDebugToast(`token：${res.token}`);
       uni.navigateTo({ url: '/pages/approval/index' });
     })
     .catch((err) => {
       console.log('err', err);
+      showDebugToast(`err：${err.message}`);
     })
     .finally(() => {
       console.log('调用完成');
+      // showDebugToast(`调用完成`);
     });
 }

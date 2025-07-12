@@ -78,7 +78,7 @@ const requestInterceptor = (options: RequestOptions): RequestOptions => {
     options.url += `?${queryString}`;
     delete options.params;
   }
-  showDebugToast(`options: ${options}`);
+
   return options;
 };
 
@@ -130,7 +130,7 @@ export const request = <T = any>(options: RequestOptions): Promise<T> => {
     },
     url: config.baseURL + options.url
   };
-
+  showDebugToast(`url: ${mergedOptions.url}`);
   const finalOptions = requestInterceptor(mergedOptions);
 
   return new Promise((resolve, reject) => {
@@ -142,6 +142,7 @@ export const request = <T = any>(options: RequestOptions): Promise<T> => {
           resolve(data);
         } catch (error) {
           handleError(error as unknown as CustomError);
+          showDebugToast(`error: ${error}`);
           reject(error);
         }
       },

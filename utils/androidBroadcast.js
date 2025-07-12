@@ -13,25 +13,25 @@ export function registerAndroidBroadcast(action, handler) {
   if (plus.os.name !== 'Android') return;
 
   const main = plus.android.runtimeMainActivity();
-  showDebugToast(`🟢 主 Activity: ${main}`);
-  console.log("main", main);
+  // showDebugToast(`🟢 主 Activity: ${main}`);
+  // console.log("main", main);
 
   const IntentFilter = plus.android.importClass('android.content.IntentFilter');
   const BroadcastReceiver = plus.android.importClass('android.content.BroadcastReceiver');
-  showDebugToast('✅ 已导入 IntentFilter 和 BroadcastReceiver 类');
+  // showDebugToast('✅ 已导入 IntentFilter 和 BroadcastReceiver 类');
 
   // 如果已有注册，先注销
   if (receiverRef) {
     unregisterAndroidBroadcast();
-    showDebugToast('🔄 重新注册，先注销旧的广播');
+    // showDebugToast('🔄 重新注册，先注销旧的广播');
   }
 
   // android.content.BroadcastReceiver
 
   receiverRef = plus.android.implements('io.dcloud.feature.internal.reflect.BroadcastReceiver', {
     onReceive: function(context, intent) {
-      showDebugToast('📡 收到广播');
-      console.log('📡 [Broadcast Received] intent:', intent);
+      // showDebugToast('📡 收到广播');
+      // console.log('📡 [Broadcast Received] intent:', intent);
 
       try {
         // const action = intent.getAction();
@@ -51,15 +51,15 @@ export function registerAndroidBroadcast(action, handler) {
         // }
 
         const data = intent.getStringExtra('data');
-        showDebugToast(`📦 getStringExtra("data"): ${data}`);
-        console.log('📦 getStringExtra("data"):', data);
+        // showDebugToast(`📦 getStringExtra("data"): ${data}`);
+        // console.log('📦 getStringExtra("data"):', data);
 
         if (typeof handler === 'function') {
           handler(data);
         }
       } catch (err) {
-        showDebugToast(`❌ 广播处理异常: ${err.message}`);
-        console.error('❌ 处理广播数据失败:', err);
+        // showDebugToast(`❌ 广播处理异常: ${err.message}`);
+        // console.error('❌ 处理广播数据失败:', err);
       }
     }
   });
@@ -67,7 +67,7 @@ export function registerAndroidBroadcast(action, handler) {
   const filter = new IntentFilter();
   filter.addAction(action);
   main.registerReceiver(receiverRef, filter);
-  showDebugToast(`✅ 广播已注册: ${action}`);
+  // showDebugToast(`✅ 广播已注册: ${action}`);
 }
 
 /**
@@ -80,9 +80,9 @@ export function unregisterAndroidBroadcast() {
     const main = plus.android.runtimeMainActivity();
     main.unregisterReceiver(receiverRef);
     receiverRef = null;
-    showDebugToast('🛑 广播已注销');
+    // showDebugToast('🛑 广播已注销');
   } catch (err) {
-    showDebugToast(`⚠️ 注销广播失败: ${err.message}`);
-    console.warn('注销广播失败:', err);
+    // showDebugToast(`⚠️ 注销广播失败: ${err.message}`);
+    // console.warn('注销广播失败:', err);
   }
 }

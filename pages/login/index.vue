@@ -66,14 +66,14 @@ const startFaceLogin = () => {
 };
 
 onMounted(() => {
-  showDebugToast('页面挂载，注册广播');
+  // showDebugToast('页面挂载，注册广播');
   registerAndroidBroadcast(ACTION, (data: any) => {
-    showDebugToast(`收到广播数据: ${data}`);
+    // showDebugToast(`收到广播数据: ${data}`);
 
-    if (debugLogDialogRef.value) {
-      debugLogDialogRef.value.addLog(`收到广播数据: ${data}`);
-      debugLogDialogRef.value.open();
-    }
+    // if (debugLogDialogRef.value) {
+    //   debugLogDialogRef.value.addLog(`收到广播数据: ${data}`);
+    //   debugLogDialogRef.value.open();
+    // }
 
     try {
       const result = JSON.parse(data);
