@@ -1,5 +1,6 @@
 import { baseURL } from '@/api/index';
 import { type ResponseData, type CustomError, type RequestOptions } from '@/type/index';
+import { showDebugToast } from '@/utils/debugToast';
 
 const getBaseURL = () => {
   // #ifdef H5
@@ -77,7 +78,7 @@ const requestInterceptor = (options: RequestOptions): RequestOptions => {
     options.url += `?${queryString}`;
     delete options.params;
   }
-
+  showDebugToast(`options: ${options}`);
   return options;
 };
 

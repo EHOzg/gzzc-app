@@ -33,16 +33,18 @@ export function generateIvBase64(): string {
  * @param idcard 身份证号
  */
 export async function loginWithToken(idcard: string) {
+  showDebugToast('开始登录');
   // 生成随机IV
   const ivBase64 = generateIvBase64();
+  showDebugToast(`ivBase64: ${ivBase64}`);
 
   // 明文格式：身份证 + '$_$' + 10位时间戳
   const timestamp10 = Math.floor(Date.now() / 1000).toString();
   const plainText = `${idcard}$_$${timestamp10}`;
-
+  showDebugToast(`plainText: ${plainText}`);
   // 加密 tokenRaw
   const encryptedToken = aesEncrypt(plainText, AES_KEY_BASE64, ivBase64);
-
+  showDebugToast(`encryptedToken: ${encryptedToken}`);
   // 构造登录参数
   const loginParams = {
     iv: ivBase64,
@@ -51,6 +53,7 @@ export async function loginWithToken(idcard: string) {
     // user_id: idcard    // 身份证号作为user_id
     // password: ''       // 可空
   };
+  showDebugToast('开始接口调用');
   app_login(loginParams)
     .then((res) => {
       showDebugToast(`${res}`);
