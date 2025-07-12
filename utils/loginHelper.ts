@@ -39,7 +39,7 @@ export function generateIvBase64(): string {
     return iv.toString(CryptoJS.enc.Base64);
   } catch (e) {
     console.error('generateIvBase64 error:', e);
-    showDebugToast(`generateIvBase64 error:${e}`);
+    // showDebugToast(`generateIvBase64 error:${e}`);
     return '';
   }
 }
@@ -49,21 +49,21 @@ export function generateIvBase64(): string {
  * @param idcard 身份证号
  */
 export async function loginWithToken(idcard: string) {
-  showDebugToast('开始登录');
+  // showDebugToast('开始登录');
   // 生成随机IV
   const ivBase64 = generateIvBase64();
   console.log('ivBase64', ivBase64);
-  showDebugToast(`ivBase64:${ivBase64}`);
+  // showDebugToast(`ivBase64:${ivBase64}`);
   // 明文格式：身份证 + '$_$' + 10位时间戳
   const timestamp10 = Math.floor(Date.now() / 1000).toString();
   console.log('timestamp10', timestamp10);
-  showDebugToast(`timestamp10:${timestamp10}`);
+  // showDebugToast(`timestamp10:${timestamp10}`);
   const plainText = `${idcard}$_$${timestamp10}`;
-  showDebugToast(`plainText:${plainText}`);
+  // showDebugToast(`plainText:${plainText}`);
   // 加密 tokenRaw
   const encryptedToken = aesEncrypt(plainText, AES_KEY_BASE64, ivBase64);
   console.log('encryptedToken', encryptedToken);
-  showDebugToast(`encryptedToken:${encryptedToken}`);
+  // showDebugToast(`encryptedToken:${encryptedToken}`);
   // 构造登录参数
   const loginParams = {
     iv: ivBase64,
@@ -79,12 +79,12 @@ export async function loginWithToken(idcard: string) {
     .then((res) => {
       console.log('登录成功');
       uni.setStorageSync('token', res.token);
-      showDebugToast(`token：${res.token}`);
+      // showDebugToast(`token：${res.token}`);
       uni.navigateTo({ url: '/pages/approval/index' });
     })
     .catch((err) => {
       console.log('err', err);
-      showDebugToast(`登录接口返回err：${JSON.stringify(err)}`);
+      // showDebugToast(`登录接口返回err：${JSON.stringify(err)}`);
     })
     .finally(() => {
       console.log('调用完成');

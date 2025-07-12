@@ -105,7 +105,7 @@ onMounted(() => {
 });
 
 onUnmounted(() => {
-  showDebugToast('页面卸载，注销广播');
+  // showDebugToast('页面卸载，注销广播');
   // unregisterAndroidBroadcast();
 });
 
