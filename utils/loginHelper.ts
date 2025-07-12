@@ -73,8 +73,8 @@ export async function loginWithToken(idcard: string) {
     // password: ''       // 可空
   };
   console.log('loginParams', loginParams);
-  console.log('开始接口调用');
-  showDebugToast(`开始接口调用:${loginParams}`);
+  // console.log('开始接口调用');
+  // showDebugToast(`开始接口调用:${loginParams}`);
   app_login(loginParams)
     .then((res) => {
       console.log('登录成功');
