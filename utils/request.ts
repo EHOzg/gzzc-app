@@ -63,18 +63,7 @@ const requestInterceptor = (options: RequestOptions): RequestOptions => {
   const isLoginRequest = options.url.includes('/login');
 
   if (!isLoginRequest) {
-    const user = uni.getStorageSync('user');
-    let token = '';
-
-    // try {
-    //   const userInfo = typeof user === 'string' ? JSON.parse(user) : user;
-    //   token = userInfo?.token || '';
-    // } catch (e) {
-    //   console.warn('获取用户信息失败:', e);
-    // }
-
-    token = 'eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJ1aWQiOjMwNTEzLCJsb2dpblRpbWUiOjE3NTIyMDUxMjI3NzQsInBsYXRmb3JtVHlwZSI6MX0.Z5U53Ry7wS5z20KBlapl_qbKCn4YgG9JRZC1cXURHtM';
-
+    const token = uni.getStorageSync('token');
     if (token) {
       options.header = {
         ...options.header,

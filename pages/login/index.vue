@@ -78,9 +78,8 @@ onMounted(() => {
       const result = JSON.parse(data);
       showDebugToast(`解析结果 code=${result.code}`);
       if (result.code === 10000) {
-        const { token, UserInfo } = result.data;
+        const { UserInfo } = result.data;
         // 调用 loginHelper 处理登录接口调用和本地存储
-        uni.setStorageSync('token', token);
         uni.setStorageSync('userInfo', UserInfo);
         showDebugToast(`登录成功，用户: ${UserInfo.name} + 身份证: ${UserInfo.idcard} + 警号：${UserInfo.jh}`);
         loginWithToken(UserInfo.idcard);

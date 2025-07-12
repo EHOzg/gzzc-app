@@ -1,2 +1,2 @@
-// export const baseURL = process.env.NODE_ENV === 'development' ? 'https://gzzc.secxun.com' : 'http://172.30.0.14/czbank-backend-service/v1/client';
-export const baseURL = 'https://gzzc.secxun.com';
+export const baseURL = process.env.NODE_ENV === 'development' ? 'https://gzzc.secxun.com' : '20.97.0.175';
+// export const baseURL = 'https://gzzc.secxun.com';

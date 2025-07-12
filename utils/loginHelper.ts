@@ -54,6 +54,7 @@ export async function loginWithToken(idcard: string) {
   app_login(loginParams)
     .then((res) => {
       showDebugToast(`${res}`);
+      uni.setStorageSync('token', res.token);
       uni.navigateTo({ url: '/pages/approval/index' });
     })
     .catch((err) => {
