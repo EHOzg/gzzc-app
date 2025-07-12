@@ -1,16 +1,12 @@
 /**
- * 简单弹窗打印工具，限制长度避免toast太长
+ * 简单弹窗打印工具，完整展示内容
  */
 export function showDebugToast(msg: string) {
-  const maxLen = 40;
   const time = new Date().toLocaleTimeString();
-  let text = `[${time}] ${msg}`;
-  if (text.length > maxLen) {
-    text = text.slice(0, maxLen - 3) + '...';
-  }
+  const text = `[${time}] ${msg}`;
   uni.showToast({
     title: text,
     icon: 'none',
-    duration: 3000
+    duration: 10000 // 可适当调长时间
   });
 }

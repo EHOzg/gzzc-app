@@ -21,6 +21,7 @@ import { showDebugToast } from '@/utils/debugToast';
 import DebugLogDialog from '@/components/DebugLogDialog/index.vue';
 import { loginWithToken } from '@/utils/loginHelper';
 import { BROADCAST_ACTION } from '@/constants/broadcastActions/index';
+import { loginErrorMessages } from '@/constants/login/index';
 //@ts-ignore
 import { startFaceAuthApp } from '@/utils/faceAuthLauncher';
 //@ts-ignore
@@ -42,6 +43,7 @@ const startFaceLogin = () => {
   if (
     plus.runtime.isApplicationExist({
       pname: 'com.ccf.facelogin'
+      // pname: 'com.tencent.mm'
     })
   ) {
     startFaceAuthApp(sendData, ACTION);
@@ -87,7 +89,7 @@ onMounted(() => {
         //   debugLogDialogRef.value.addLog(`登录成功，用户: ${UserInfo.name}`);
         // }
       } else {
-        const errMsg = result.errMsg || `错误码：${result.code}`;
+        const errMsg = result.errMsg || loginErrorMessages[result.code] || `未知错误: ${result.code}`;
         showDebugToast(`登录失败: ${errMsg}`);
         if (debugLogDialogRef.value) {
           debugLogDialogRef.value.addLog(`登录失败: ${errMsg}`);
@@ -104,7 +106,7 @@ onMounted(() => {
 
 onUnmounted(() => {
   showDebugToast('页面卸载，注销广播');
-  unregisterAndroidBroadcast();
+  // unregisterAndroidBroadcast();
 });
 </script>
 

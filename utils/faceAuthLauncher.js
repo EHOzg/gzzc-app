@@ -16,10 +16,6 @@ export function startFaceAuthApp(payload, action = '') {
     const main = plus.android.runtimeMainActivity();
     const Intent = plus.android.importClass('android.content.Intent');
     const ComponentName = plus.android.importClass('android.content.ComponentName');
-    // const Gson = plus.android.importClass('com.google.gson.Gson');
-    const gson = plus.android.newObject('com.google.gson.Gson');
-
-    // const jsonStr = gson.toJson(payload); // 格式化为 JSON 字符串
     const jsonStr = JSON.stringify(payload);
 
     const intent = new Intent(Intent.ACTION_MAIN);

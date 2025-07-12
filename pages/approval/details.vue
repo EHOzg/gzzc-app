@@ -186,7 +186,8 @@ import ApprovalFeedback from '@/components/ApprovalFeedback/index.vue';
 import type { DetailVO } from '@/api/approval/type';
 import type { ApprovalUser } from '@/api/common/type';
 
-import { getCaseCategoryData, SearchCate } from '@/api/common/index';
+import { getCaseCategoryData } from '@/api/common/index';
+import type { SearchCate } from '@/api/common/type';
 
 import eventBus from '@/utils/eventBus';
 
