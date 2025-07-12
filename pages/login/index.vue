@@ -7,7 +7,8 @@
     <text class="app-title">侦查中心 - 数字侦查平台</text>
     <text class="app-sub-title">点击下方按钮，立即登录</text>
     <view class="btn">
-      <sar-button type="default" @click="startFaceLogin">统一登录入口</sar-button>
+      <!-- <sar-button type="default" @click="startFaceLogin">统一登录入口</sar-button> -->
+      <sar-button type="default" @click="testLogin">统一登录入口</sar-button>
     </view>
     <sar-toast-agent />
     <DebugLogDialog ref="debugLogDialogRef" />
@@ -107,6 +108,10 @@ onUnmounted(() => {
   showDebugToast('页面卸载，注销广播');
   // unregisterAndroidBroadcast();
 });
+
+const testLogin = () => {
+  loginWithToken('440782199809209952');
+};
 </script>
 
 <style lang="scss" scoped>
