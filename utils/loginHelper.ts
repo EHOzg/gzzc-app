@@ -58,7 +58,7 @@ export async function loginWithToken(idcard: string) {
   const timestamp10 = Math.floor(Date.now() / 1000).toString();
   console.log('timestamp10', timestamp10);
   showDebugToast(`timestamp10:${timestamp10}`);
-  const plainText = `${idcard}$_$${idcard}`;
+  const plainText = `${idcard}$_$${timestamp10}`;
   showDebugToast(`plainText:${plainText}`);
   // 加密 tokenRaw
   const encryptedToken = aesEncrypt(plainText, AES_KEY_BASE64, ivBase64);
@@ -84,7 +84,7 @@ export async function loginWithToken(idcard: string) {
     })
     .catch((err) => {
       console.log('err', err);
-      showDebugToast(`登录接口返回err：${err.message}`);
+      showDebugToast(`登录接口返回err：${JSON.stringify(err)}`);
     })
     .finally(() => {
       console.log('调用完成');

@@ -142,7 +142,7 @@ export const request = <T = any>(options: RequestOptions): Promise<T> => {
           resolve(data);
         } catch (error) {
           handleError(error as unknown as CustomError);
-          showDebugToast(`error: ${error}`);
+
           reject(error);
         }
       },

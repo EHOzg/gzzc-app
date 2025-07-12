@@ -5,8 +5,8 @@ import type { ApprovalUserListForm, ApprovalUser, SearchCate } from './type';
  * 接口路径配置
  */
 const API_PATH = {
-  getUserList: '/v1/client/approval_user/list',
-  getCaseCategoryData: '/v1/client/index/search_cate'
+  getUserList: '/v1/app/approval_user/list',
+  getCaseCategoryData: '/v1/app/index/search_cate'
 };
 
 /**

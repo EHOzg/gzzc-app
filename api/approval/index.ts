@@ -3,9 +3,9 @@ import type { param, _data, param_detail, param_approval, DetailVO } from './typ
 
 // 接口路径配置
 const API_PATH = {
-  list: '/v1/client/case_offer_approval/list',
-  detail: '/v1/client/dz/launch_record/detail',
-  approval: '/v1/client/case_offer_approval/approval'
+  list: '/v1/app/case_offer_approval/list',
+  detail: '/v1/app/dz/launch_record/detail',
+  approval: '/v1/app/case_offer_approval/approval'
 };
 
 // 服务前缀配置（按模块区分）
