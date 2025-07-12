@@ -26,7 +26,9 @@ export function registerAndroidBroadcast(action, handler) {
     showDebugToast('🔄 重新注册，先注销旧的广播');
   }
 
-  receiverRef = plus.android.implements('android.content.BroadcastReceiver', {
+  // android.content.BroadcastReceiver
+
+  receiverRef = plus.android.implements('io.dcloud.feature.internal.reflect.BroadcastReceiver', {
     onReceive: function(context, intent) {
       showDebugToast('📡 收到广播');
       console.log('📡 [Broadcast Received] intent:', intent);
