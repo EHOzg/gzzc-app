@@ -1,5 +1,6 @@
 import CryptoJS from 'crypto-js';
 import { app_login } from '@/api/login/index';
+import { showDebugToast } from '@/utils/debugToast';
 
 // 测试环境 AES Key，正式环境要替换
 const AES_KEY_BASE64 = 'SB8NvaBJEglJltRczLaSvNZlXUN2qs71vcTUKEN2iJM=';
@@ -51,8 +52,12 @@ export async function loginWithToken(idcard: string) {
     // password: ''       // 可空
   };
   app_login(loginParams)
-    .then(() => {
+    .then((res) => {
+      showDebugToast(`${res}`);
       uni.navigateTo({ url: '/pages/approval/index' });
+    })
+    .catch((err) => {
+      showDebugToast(`${err}`);
     })
     .finally(() => {});
 }
