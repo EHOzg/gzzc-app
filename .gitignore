@@ -1,8 +1,12 @@
 node_modules/
 .project
-unpackage/
+
 .DS_Store
 .hbuilderx/
 __image_snapshots__/
 __snapshot__
 /code-review/node_modules
+
+unpackage/*
+!unpackage/res/
+!unpackage/res/icons/
