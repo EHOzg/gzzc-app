@@ -84,7 +84,7 @@ export async function loginWithToken(idcard: string) {
     })
     .catch((err) => {
       console.log('err', err);
-      showDebugToast(`err：${err.message}`);
+      showDebugToast(`登录接口返回err：${err.message}`);
     })
     .finally(() => {
       console.log('调用完成');
