@@ -2,8 +2,7 @@ import CryptoJS from 'crypto-js';
 import { app_login } from '@/api/login/index';
 import { showDebugToast } from '@/utils/debugToast';
 
-// 测试环境 AES Key，正式环境要替换
-const AES_KEY_BASE64 = 'SB8NvaBJEglJltRczLaSvNZlXUN2qs71vcTUKEN2iJM=';
+const AES_KEY_BASE64 = process.env.NODE_ENV === 'development' ? 'SB8NvaBJEglJltRczLaSvNZlXUN2qs71vcTUKEN2iJM=' : 'KtlPh9ZVePQDE5Y22Lj4czCLBEGvPpZ7tjPN7yhc+LU=';
 
 function base64ToWordArray(base64Str: string) {
   const parsedWordArray = CryptoJS.enc.Base64.parse(base64Str);
