@@ -35,15 +35,15 @@ export function startFaceAuthApp(payload, action = '') {
     intent.setComponent(comp);
 
 
-    const debugMsg = `启动人脸认证APP：
-- 参数（data）：${jsonStr}
-- Action：${action || '(无)'}
-- Component：${pkg}/${cls}`;
-    uni.showModal({
-      title: '调试信息',
-      content: debugMsg,
-      showCancel: false
-    });
+    //     const debugMsg = `启动人脸认证APP：
+    // - 参数（data）：${jsonStr}
+    // - Action：${action || '(无)'}
+    // - Component：${pkg}/${cls}`;
+    //     uni.showModal({
+    //       title: '调试信息',
+    //       content: debugMsg,
+    //       showCancel: false
+    //     });
 
     main.startActivity(intent);
   } catch (err) {
