@@ -34,21 +34,21 @@ export function registerAndroidBroadcast(action, handler) {
       console.log('📡 [Broadcast Received] intent:', intent);
 
       try {
-        const action = intent.getAction();
-        showDebugToast(`🎯 广播 Action: ${action}`);
-        console.log('🎯 Action:', action);
+        // const action = intent.getAction();
+        // showDebugToast(`🎯 广播 Action: ${action}`);
+        // console.log('🎯 Action:', action);
 
-        const extras = intent.getExtras();
-        if (extras) {
-          const keys = extras.keySet();
-          const iterator = keys.iterator();
-          while (iterator.hasNext()) {
-            const key = iterator.next();
-            const value = extras.get(key);
-            showDebugToast(`🧩 Extra: ${key} = ${value}`);
-            console.log(`🧩 Extra - key: ${key}, value: ${value}`);
-          }
-        }
+        // const extras = intent.getExtras();
+        // if (extras) {
+        //   const keys = extras.keySet();
+        //   const iterator = keys.iterator();
+        //   while (iterator.hasNext()) {
+        //     const key = iterator.next();
+        //     const value = extras.get(key);
+        //     showDebugToast(`🧩 Extra: ${key} = ${value}`);
+        //     console.log(`🧩 Extra - key: ${key}, value: ${value}`);
+        //   }
+        // }
 
         const data = intent.getStringExtra('data');
         showDebugToast(`📦 getStringExtra("data"): ${data}`);
