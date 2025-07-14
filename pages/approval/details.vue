@@ -191,6 +191,16 @@ import type { SearchCate } from '@/api/common/type';
 
 import eventBus from '@/utils/eventBus';
 
+//
+const props = defineProps({
+  target: [String, Number],
+  id: [String, Number],
+  category: [String, Number],
+  dz_record_id: [String, Number],
+  dz_list_ids: String,
+  show_approval_user: [String, Boolean]
+});
+
 const loading = ref(false);
 
 const disabled = ref(false);
@@ -298,7 +308,6 @@ const renderFieldValue = (field: any): string => {
 
 onLoad(async (options) => {
   const list = await getCaseCategoryData();
-  console.log('list', list);
   caseCategoryList.value = list;
 
   row_id.value = +options!.id;
