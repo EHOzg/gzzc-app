@@ -1,6 +1,6 @@
 import CryptoJS from 'crypto-js';
 import { app_login } from '@/api/login/index';
-import { showDebugToast } from '@/utils/debugToast';
+// import { showDebugToast } from '@/utils/debugToast';
 
 const AES_KEY_BASE64 = process.env.NODE_ENV === 'development' ? 'SB8NvaBJEglJltRczLaSvNZlXUN2qs71vcTUKEN2iJM=' : 'KtlPh9ZVePQDE5Y22Lj4czCLBEGvPpZ7tjPN7yhc+LU=';
 
@@ -80,7 +80,7 @@ export async function loginWithToken(idcard: string) {
       console.log('登录成功');
       uni.setStorageSync('token', res.token);
       // showDebugToast(`token：${res.token}`);
-      uni.navigateTo({ url: '/pages/approval/index' });
+      uni.redirectTo({ url: '/pages/approval/index' });
     })
     .catch((err) => {
       console.log('err', err);

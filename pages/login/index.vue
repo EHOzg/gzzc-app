@@ -8,7 +8,10 @@
     <text class="app-sub-title">点击下方按钮，立即登录</text>
     <view class="btn">
       <sar-button type="default" @click="startFaceLogin">统一登录入口</sar-button>
-      <!-- <sar-button type="default" @click="testLogin">统一登录入口</sar-button> -->
+    </view>
+    <view class="btn-test" v-if="isDev">
+      <sar-input v-model="token_test" placeholder="请输入测试token" type="textarea" :maxlength="10000" />
+      <sar-button type="default" @click="testLogin">测试登录入口</sar-button>
     </view>
     <sar-toast-agent />
     <DebugLogDialog ref="debugLogDialogRef" />
@@ -27,6 +30,10 @@ import { loginErrorMessages } from '@/constants/login/index';
 import { startFaceAuthApp } from '@/utils/faceAuthLauncher';
 //@ts-ignore
 import { registerAndroidBroadcast, unregisterAndroidBroadcast } from '@/utils/androidBroadcast';
+
+const token_test = ref();
+
+const isDev = process.env.NODE_ENV === 'development';
 
 const debugLogDialogRef = ref();
 
@@ -90,7 +97,7 @@ onMounted(() => {
         // }
       } else {
         const errMsg = result.errMsg || loginErrorMessages[result.code] || `未知错误: ${result.code}`;
-        // showDebugToast(`登录失败: ${errMsg}`);
+        showDebugToast(`登录失败: ${errMsg}`);
         // if (debugLogDialogRef.value) {
         //   debugLogDialogRef.value.addLog(`登录失败: ${errMsg}`);
         // }
@@ -110,7 +117,10 @@ onUnmounted(() => {
 });
 
 const testLogin = () => {
-  loginWithToken('440782199809209952');
+  uni.setStorageSync('token', token_test.value);
+  uni.redirectTo({
+    url: '/pages/approval/index'
+  });
 };
 </script>
 
@@ -134,7 +144,15 @@ const testLogin = () => {
 
   .btn {
     @include absolute-position($top: 317px, $width: 295px);
-
+    :deep(.sar-button_medium) {
+      height: 48px;
+      border-radius: 24px;
+    }
+  }
+  .btn-test {
+    @include absolute-position($top: 387px, $width: 295px);
+    @include flex(column);
+    gap: 10rpx;
     :deep(.sar-button_medium) {
       height: 48px;
       border-radius: 24px;

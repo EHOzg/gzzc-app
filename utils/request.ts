@@ -1,4 +1,4 @@
-import { baseURL } from '@/api/index';
+import { API_CONFIG } from '@/api/index';
 import { type ResponseData, type CustomError, type RequestOptions } from '@/type/index';
 
 const getBaseURL = () => {
@@ -7,7 +7,7 @@ const getBaseURL = () => {
   // #endif
 
   // #ifndef H5
-  return baseURL;
+  return API_CONFIG.BASE_URL;
   // #endif
 };
 
