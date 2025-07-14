@@ -1,10 +1,11 @@
 import { request } from '@/utils/request';
+import { API_CONFIG } from '../index';
 import type { param, _data, param_detail, param_approval, DetailVO } from './type';
 
 // 列表
 export const getApprovalList = (data: Partial<param> & Record<string, any>) => {
   return request<_data>({
-    url: '/xjcda1/v1/app/case_offer_approval/list',
+    url: `${API_CONFIG.PREFIX.MANAGER}/case_offer_approval/list`,
     method: 'POST',
     data
   });
@@ -13,16 +14,16 @@ export const getApprovalList = (data: Partial<param> & Record<string, any>) => {
 // 详情
 export const getApprovalDetail = (data: Partial<param_detail> & Record<string, any>) => {
   return request<DetailVO>({
-    url: '/xjcda2/v1/app/dz/launch_record/detail',
+    url: `${API_CONFIG.PREFIX.DZ_SERVICE}/launch_record/detail`,
     method: 'POST',
     data
   });
 };
 
-//审批
+// 审批
 export const getApproval = (data: Partial<param_approval> & Record<string, any>) => {
   return request<null>({
-    url: '/xjcda1/v1/app/case_offer_approval/approval',
+    url: `${API_CONFIG.PREFIX.MANAGER}/case_offer_approval/approval`,
     method: 'POST',
     data
   });
