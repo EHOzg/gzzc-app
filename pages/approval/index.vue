@@ -19,7 +19,7 @@
         </template>
       </sar-button>
 
-      <sar-input root-style="search-input" size="mini" placeholder="请输入提交人" clearable v-model="filterPramas.submitter">
+      <sar-input root-style="search-input" size="mini" placeholder="请输入提交人" clearable v-model="filterPramas.submitter" @input="search">
         <template #append>
           <zui-svg-icon icon="common-search" :height="17" :width="17" @click="search" />
         </template>
@@ -30,9 +30,19 @@
       <component :is="tabComponentMap[current]" ref="tabContent" />
     </view>
 
-    <TimeRangePickerPopup v-model:visible="timeVisible" @confirm="timeOnConfirm" />
+    <TimeRangePickerPopup v-model:visible="timeVisible" @confirm="timeOnConfirm" @reset="resetTime" />
 
-    <sar-picker-popout v-model="typeValue" v-model:visible="typeVisible" title="请选择" :columns="typeColumns" @change="onTypeChange" />
+    <sar-picker-popout
+      v-model="typeValue"
+      v-model:visible="typeVisible"
+      title="请选择"
+      :columns="typeColumns"
+      show-cancel
+      cancel-text="重置"
+      @confirm="typeConfirm"
+      @change="onTypeChange"
+      @cancel="resetTypeValue"
+    />
   </view>
 </template>
 
@@ -59,7 +69,7 @@ const { extra } = storeToRefs(approvalStore);
 
 const current = ref('0');
 
-const typeValue = ref(0);
+const typeValue = ref();
 
 const timeVisible = ref(false);
 
@@ -88,6 +98,25 @@ const handelTabChange = (value: string) => {
   if (target_type) {
     target_type.label = '类型';
   }
+};
+
+const resetTime = () => {
+  filterPramas.value.start_time = '';
+  filterPramas.value.end_time = '';
+  const target_calendar = searchButtonsList.value.find((item) => item.icon === 'approval-calendar');
+  if (target_calendar) {
+    target_calendar.label = '日期';
+  }
+  search();
+};
+
+const resetTypeValue = () => {
+  filterPramas.value.approval_type = undefined;
+  const target_type = searchButtonsList.value.find((item) => item.icon === 'approval-type');
+  if (target_type) {
+    target_type.label = '类型';
+  }
+  search();
 };
 
 const filterPramas = ref<search_param>({
@@ -124,6 +153,11 @@ const timeOnConfirm = (range: [string, string]) => {
   if (target) {
     target.label = '已选择';
   }
+  search();
+};
+
+const typeConfirm = () => {
+  search();
 };
 
 const onTypeChange = (value: string) => {
