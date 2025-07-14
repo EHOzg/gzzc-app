@@ -119,9 +119,7 @@ const toDetail = (id: number, category: number, dz_record_id: number, dz_list_id
 
 onMounted(async () => {
   setParams({ approval_status: '2' });
-
   setTimeout(() => {
-    console.log('extra after timeout', extra.value);
     if (extra.value) {
       approvalStore.setExtra(extra.value);
     }

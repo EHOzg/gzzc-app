@@ -10,7 +10,6 @@ export const useApprovalStore = defineStore('approval', {
   }),
   actions: {
     setExtra(data: ApprovalExtra) {
-      console.log('data', data);
       this.extra = data;
     }
   }
