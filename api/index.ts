@@ -15,4 +15,3 @@ export const API_CONFIG = {
     DZ_SERVICE: isDev ? '/sj-client-dz/v1/client/dz' : '/xjcda2/v1/app/dz'
   }
 } as const;
-2;
