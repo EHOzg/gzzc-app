@@ -76,11 +76,13 @@ const confirmSelect = () => {
 
 const row_id = ref(0);
 
+const approvalType = ref(0);
+
 const selectedIds = ref<number[]>([]);
 
 onLoad((options) => {
   row_id.value = +options?.row_id;
-
+  approvalType.value = +options?.approvalType;
   if (options!.selected_ids) {
     const idArr = (options!.selected_ids as string).split(',').map((id) => +id);
     selectedIds.value = idArr;
@@ -92,8 +94,7 @@ const handelSearch = () => {
   disabledBtn.value = true;
   const raw = deepClone(searchForm.value);
   const param = omitEmpty(raw);
-
-  getUserList({ approvalId: row_id.value, type: 2, ...param })
+  getUserList({ approvalId: row_id.value, type: 2, approvalType: approvalType.value, ...param })
     .then((res) => {
       userList.value = res;
     })
@@ -104,7 +105,7 @@ const handelSearch = () => {
 };
 
 onMounted(async () => {
-  const res = await getUserList({ approvalId: row_id.value, type: 2 });
+  const res = await getUserList({ approvalId: row_id.value, approvalType: approvalType.value, type: 2 });
 
   userList.value = res;
 

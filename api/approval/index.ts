@@ -28,3 +28,12 @@ export const getApproval = (data: Partial<param_approval> & Record<string, any>)
     data
   });
 };
+
+// 检查是否开启审批
+export const checkApprovalEnabled = (data: { approvalType: number }) => {
+  return request<boolean>({
+    url: `${API_CONFIG.PREFIX.MANAGER}/approval_flow/enable_approval`,
+    method: 'POST',
+    data
+  });
+};

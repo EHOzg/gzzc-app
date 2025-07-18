@@ -39,7 +39,7 @@
                   type="default"
                   root-class="slot-btn"
                   size="mini"
-                  @click="toDetail(item.id, item.category, item.dz_record_id, item.dz_list_ids, item.show_approval_user)"
+                  @click="toDetail(item.id, item.category, item.dz_record_id, item.dz_list_ids, item.show_approval_user, item.approval_type_code)"
                 >
                   审批
                 </sar-button>
@@ -71,7 +71,7 @@
     </view>
   </view>
   <sar-popout v-model:visible="popoutVisible" :show-footer="false" :show-close="false" @close="handleCancel">
-    <ApprovalFeedback ref="feedbackRef" :row_id="row_id" :row_ids="row_ids" :show_approval_user="show_approval_user" @submit="handleSubmit" />
+    <ApprovalFeedback ref="feedbackRef" :row_id="row_id" :row_ids="row_ids" :show_approval_user="show_approval_user" :approvalType="approvalType" @submit="handleSubmit" />
     <view class="btn-row">
       <sar-button type="primary" @click="handleCancel">取消</sar-button>
       <sar-button @click="submitFeedback" :loading="loadingbtn" :disabled="disabledbtn">提交</sar-button>
@@ -116,33 +116,13 @@ const row_ids = ref<number[]>([]);
 
 const show_approval_user = ref(false);
 
+const approvalType = ref(0);
+
 const loadingbtn = ref(false);
 
 const disabledbtn = ref(false);
 
 const approvalStore = useApprovalStore();
-// const checkedMap = computed(() => {
-//   const map: Record<number, boolean> = {};
-//   list.value.forEach((item) => {
-//     map[item.id] = isChecked(item);
-//   });
-//   return map;
-// });
-
-// watch(list, () => {
-//   // 初始化勾选状态
-//   list.value.forEach((item) => {
-//     if (!(item.id in checkedMap)) {
-//       checkedMap[item.id] = false;
-//     }
-//   });
-// });
-
-// const updateChecked = (item: Item, val: boolean) => {
-//   if (isChecked(item) !== val) {
-//     toggleItem(item, val);
-//   }
-// };
 
 const doneText = ref('');
 
@@ -178,17 +158,28 @@ const onRefresh = async () => {
   }
 };
 
-const toDetail = (id: number, category: number, dz_record_id: number, dz_list_ids: string, show_approval_user: boolean) => {
+const toDetail = (id: number, category: number, dz_record_id: number, dz_list_ids: string, show_approval_user: boolean, approvalType: number) => {
   uni.navigateTo({
-    url: `/pages/approval/details?target=${0}&id=${id}&category=${category}&dz_record_id=${dz_record_id}&dz_list_ids=${dz_list_ids}&show_approval_user=${show_approval_user}`
+    url: `/pages/approval/details?target=${0}&id=${id}&category=${category}&dz_record_id=${dz_record_id}&dz_list_ids=${dz_list_ids}&show_approval_user=${show_approval_user}&approvalType=${approvalType}`
   });
 };
 
 const batchApproval = () => {
   if (checkedList.value.length <= 1) {
-    toast('请先选择多个申请');
+    toast('请选择多个申请');
     return;
   }
+
+  // 检查所有选中的项的 approval_type_code 是否相同
+  const firstApprovalTypeCode = checkedList.value[0]?.approval_type_code;
+  const hasDifferentApprovalTypes = checkedList.value.some((item) => item.approval_type_code !== firstApprovalTypeCode);
+
+  if (hasDifferentApprovalTypes) {
+    toast('审批类型不一致，无法批量审批');
+    return;
+  }
+
+  approvalType.value = firstApprovalTypeCode;
 
   row_ids.value = checkedList.value.map((item) => item.id);
 
@@ -201,8 +192,6 @@ const batchApproval = () => {
   row_id.value = approvalUserId!;
 
   popoutVisible.value = true;
-
-  console.log('checkedKeys', checkedList.value.length);
 };
 
 const handleSubmit = (data: { status: boolean; approvers: number[]; reason: string }) => {
@@ -214,7 +203,6 @@ const handleSubmit = (data: { status: boolean; approvers: number[]; reason: stri
   };
   getApproval(param)
     .then(() => {
-      toast.success('操作成功');
       popoutVisible.value = false;
       refresh();
     })
@@ -231,7 +219,6 @@ const handleCancel = () => {
 };
 
 const submitFeedback = () => {
-  console.log('提交');
   feedbackRef.value?.submit();
 };
 

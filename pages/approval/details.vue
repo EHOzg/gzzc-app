@@ -157,7 +157,7 @@
     </scroll-view>
 
     <template v-if="!target">
-      <ApprovalFeedback ref="feedbackRef" v-model:height="panelHeight" @submit="handleSubmit" :row_id="row_id" :show_approval_user="show_approval_user" />
+      <ApprovalFeedback ref="feedbackRef" @submit="handleSubmit" :row_id="row_id" :show_approval_user="show_approval_user" :approvalType="approvalType" />
       <view class="footer-wrap">
         <view class="btn-row">
           <sar-button type="primary" @click="handleCancel">取消</sar-button>
@@ -191,14 +191,15 @@ import type { SearchCate } from '@/api/common/type';
 
 import eventBus from '@/utils/eventBus';
 
-//
+// 防止vur的警告 无实际作用
 const props = defineProps({
   target: [String, Number],
   id: [String, Number],
   category: [String, Number],
   dz_record_id: [String, Number],
   dz_list_ids: String,
-  show_approval_user: [String, Boolean]
+  show_approval_user: [String, Boolean],
+  approvalType: String
 });
 
 const loading = ref(false);
@@ -212,6 +213,8 @@ const row_id = ref(0);
 // const is_multi_approval = ref(0);
 
 const show_approval_user = ref(false);
+
+const approvalType = ref(0);
 
 const target = ref(0);
 
@@ -309,7 +312,7 @@ const renderFieldValue = (field: any): string => {
 onLoad(async (options) => {
   const list = await getCaseCategoryData();
   caseCategoryList.value = list;
-
+  approvalType.value = +options!.approvalType;
   row_id.value = +options!.id;
   show_approval_user.value = options!.show_approval_user === 'true';
   target.value = +options!.target;

@@ -38,6 +38,7 @@
       </view>
     </sar-form>
   </view>
+  <sar-toast-agent />
 </template>
 
 <script setup lang="ts">
@@ -46,12 +47,18 @@ import { onLoad, onUnload } from '@dcloudio/uni-app';
 import { toast, type FormExpose, type FormRules } from 'sard-uniapp';
 import SegmentedControl from '@/components/SegmentedControl/index.vue';
 import eventBus from '@/utils/eventBus';
+import { checkApprovalEnabled } from '@/api/approval/index';
 import type { ApprovalUser } from '@/api/common/type';
 
 const props = defineProps({
+  // 审批
   row_id: { type: Number, default: 0 },
+  // 是否显示二级审批
   show_approval_user: { type: Boolean, default: false },
-  row_ids: { type: Array<Number>, default: [] }
+  // 批量 列表id集合
+  row_ids: { type: Array<Number>, default: [] },
+  // 审批类型
+  approvalType: { type: Number, default: 0 }
 });
 
 const emit = defineEmits<{
@@ -88,13 +95,25 @@ const rules: FormRules = {
   ]
 };
 
-const handleSelectApprover = () => {
-  const selectedIds = form.approvers.map((u) => u.id).join(',');
-  uni.navigateTo({
-    url: `/pages/common/choose-user/index?row_id=${props.row_id}&selected_ids=${selectedIds}`
-  });
-};
+const handleSelectApprover = async () => {
+  try {
+    // 检查是否开启审批
+    const res = await checkApprovalEnabled({ approvalType: props.approvalType });
 
+    if (!res) {
+      toast('当前审批类型未开启，无法添加审批人');
+      return;
+    }
+
+    const selectedIds = form.approvers.map((u) => u.id).join(',');
+    uni.navigateTo({
+      url: `/pages/common/choose-user/index?row_id=${props.row_id}&selected_ids=${selectedIds}&approvalType=${props.approvalType}`
+    });
+  } catch (error) {
+    toast('检查审批状态失败，请稍后重试');
+    console.error('checkApprovalEnabled error:', error);
+  }
+};
 const removeApprover = (index: number) => {
   form.approvers.splice(index, 1);
 };
