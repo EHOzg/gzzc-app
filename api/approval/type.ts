@@ -1,6 +1,6 @@
 export interface param {
   approval_status: string;
-  approval_type?: number;
+  approval_type?: string;
   page: 1;
   page_size: 10;
   submitter?: string;
@@ -10,6 +10,7 @@ export interface param {
 export type Info = {
   approval_time: string;
   approver_name: string;
+  approver_organ_name: string;
   content: string;
   level: number;
   levelTxt: string;
@@ -24,9 +25,11 @@ export type Item = {
   approval_status: number;
   approval_type: string;
   approval_type_code: number;
+  approval_level: number;
   category: number;
   created_at: string;
   creator_name: string;
+  creator_organ_name: string;
   dz_list_ids: string;
   dz_record_id: number;
   id: number;
@@ -163,4 +166,14 @@ export interface param_approval {
   approver: number[];
   id: number | number[];
   reason: string;
+}
+
+export interface approvalType {
+  code: string;
+  color: null;
+  config: null;
+  name: string;
+  remark: null;
+  type: string;
+  value: string;
 }

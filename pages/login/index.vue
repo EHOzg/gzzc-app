@@ -56,19 +56,20 @@ const startFaceLogin = () => {
   ) {
     startFaceAuthApp(sendData, ACTION);
   } else {
-    uni.showModal({
-      title: '提示',
-      content: '您还没有此APP,去下载',
-      success: function (res) {
-        if (res.confirm) {
-          // plus.runtime.openURL('https://a.app.qq.com/o/simple.jsp?pkgname=com.tencent.mm', function (res) {
-          //   console.log(res);
-          // });
-        } else if (res.cancel) {
-          console.log('用户点击取消');
-        }
-      }
-    });
+    // uni.showModal({
+    //   title: '提示',
+    //   content: '您还没有此APP,去下载',
+    //   success: function (res) {
+    //     if (res.confirm) {
+    //       // plus.runtime.openURL('https://a.app.qq.com/o/simple.jsp?pkgname=com.tencent.mm', function (res) {
+    //       //   console.log(res);
+    //       // });
+    //     } else if (res.cancel) {
+    //       console.log('用户点击取消');
+    //     }
+    //   }
+    // });
+    toast('请先安装人脸认证App');
   }
 };
 
@@ -117,10 +118,18 @@ onUnmounted(() => {
 });
 
 const testLogin = () => {
+  if (!token_test.value) {
+    toast('请输入token');
+    return;
+  }
   uni.setStorageSync('token', token_test.value);
-  uni.redirectTo({
-    url: '/pages/approval/index'
-  });
+  try {
+    uni.redirectTo({
+      url: '/pages/approval/index'
+    });
+  } catch (error) {
+  } finally {
+  }
 };
 </script>
 

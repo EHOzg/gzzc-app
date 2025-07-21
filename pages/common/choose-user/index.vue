@@ -8,12 +8,12 @@
     </view>
 
     <view class="search">
-      <sar-input root-style="search-input" size="mini" placeholder="审批人姓名" clearable v-model="searchForm.userName">
+      <sar-input root-style="search-input" size="mini" placeholder="审批人姓名" clearable v-model="searchForm.userName" @clear="handleClear('userName')">
         <template #append>
           <!-- <zui-svg-icon icon="common-search" :height="10" :width="10" /> -->
         </template>
       </sar-input>
-      <sar-input root-style="search-input" size="mini" placeholder="审批人警号" clearable v-model="searchForm.userNum">
+      <sar-input root-style="search-input" size="mini" placeholder="审批人警号" clearable v-model="searchForm.userNum" @clear="handleClear('userNum')">
         <template #append>
           <!-- <zui-svg-icon icon="common-search" :height="10" :width="10" /> -->
         </template>
@@ -26,7 +26,7 @@
       <!-- 审批人列表 -->
       <scroll-view scroll-y class="list-wrapper">
         <sar-list>
-          <sar-list-item v-for="user in userList" :key="user.id" :title="user.userName" @click="toggleUser(user)">
+          <sar-list-item v-for="user in userList" :key="user.id" :title="`${user.userName} - ${user.organName}`" @click="toggleUser(user)">
             <template #icon>
               <zui-svg-icon :icon="isSelected(user.id) ? 'approval-user-light' : 'approval-user-dark'" :height="30" :width="30" />
             </template>
@@ -53,7 +53,6 @@ import { getUserList } from '@/api/common/index';
 import { omitEmpty } from '@/utils/common';
 import type { ApprovalUser, ApprovalUserListForm } from '@/api/common/type';
 import eventBus from '@/utils/eventBus';
-
 import { useApproverSelector } from '@/hooks/useApproverSelector';
 import { deepClone } from 'sard-uniapp';
 
@@ -63,6 +62,7 @@ const loadingBtn = ref(false);
 const disabledBtn = ref(false);
 
 const userList = ref<ApprovalUser[]>([]);
+const originalUserList = ref<ApprovalUser[]>([]);
 
 const searchForm = ref<ApprovalUserListForm>({
   userName: '',
@@ -92,22 +92,30 @@ onLoad((options) => {
 const handelSearch = () => {
   loadingBtn.value = true;
   disabledBtn.value = true;
-  const raw = deepClone(searchForm.value);
-  const param = omitEmpty(raw);
-  getUserList({ approvalId: row_id.value, type: 2, approvalType: approvalType.value, ...param })
-    .then((res) => {
-      userList.value = res;
-    })
-    .finally(() => {
-      loadingBtn.value = false;
-      disabledBtn.value = false;
+
+  try {
+    // 过滤用户列表
+    userList.value = originalUserList.value.filter((user) => {
+      const nameMatch = !searchForm.value.userName || user.userName.includes(searchForm.value.userName);
+      const numMatch = !searchForm.value.userNum || (user.userNum && user.userNum.includes(searchForm.value.userNum));
+      return nameMatch && numMatch;
     });
+  } finally {
+    loadingBtn.value = false;
+    disabledBtn.value = false;
+  }
+};
+
+const handleClear = (field: 'userName' | 'userNum') => {
+  searchForm.value[field] = '';
+  userList.value = deepClone(originalUserList.value);
 };
 
 onMounted(async () => {
   const res = await getUserList({ approvalId: row_id.value, approvalType: approvalType.value, type: 2 });
 
   userList.value = res;
+  originalUserList.value = deepClone(res);
 
   selectedUsers.value = userList.value.filter((user) => selectedIds.value.includes(user.id));
 });

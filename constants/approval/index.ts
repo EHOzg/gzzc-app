@@ -3,7 +3,7 @@
 import type { Item, DetailVO } from '@/api/approval/type';
 import type { TabOption } from 'sard-uniapp';
 
-export type BasicInfo = Pick<Item, 'created_at' | 'multi_approval_status' | 'creator_name'>;
+export type BasicInfo = Pick<Item, 'created_at' | 'approval_level' | 'creator_name' | 'creator_organ_name'>;
 
 // 基础字段项
 export interface FieldItem {
@@ -40,47 +40,48 @@ export const searchButtons = [
 
 /**
  * 搜索类型配置
+ * （已废弃）
  */
-export const typeColumns: string[] = ['接处警审批申请', '追赃挽损审批申请', '重大敏感线索审批申请', '调证审批申请'];
-
-export const typeColumnsMap: { approval_type: number; label: string }[] = [
-  {
-    approval_type: 1,
-    label: '接处警审批申请'
-  },
-  {
-    approval_type: 2,
-    label: '追赃挽损审批申请'
-  },
-  {
-    approval_type: 101,
-    label: '重大敏感线索审批申请'
-  },
-  {
-    approval_type: 100,
-    label: '调证审批申请'
-  }
-];
+// export const typeColumns: string[] = ['接处警审批申请', '追赃挽损审批申请', '重大敏感线索审批申请', '调证审批申请'];
+// export const typeColumnsMap: { approval_type: number; label: string }[] = [
+//   {
+//     approval_type: 1,
+//     label: '接处警审批申请'
+//   },
+//   {
+//     approval_type: 2,
+//     label: '追赃挽损审批申请'
+//   },
+//   {
+//     approval_type: 101,
+//     label: '重大敏感线索审批申请'
+//   },
+//   {
+//     approval_type: 100,
+//     label: '调证审批申请'
+//   }
+// ];
 
 /**
  * 卡片底部字段展示配置
  */
 export const cardFooterFields: { icon: string; target: keyof BasicInfo }[] = [
   { icon: 'approval-clock', target: 'created_at' },
-  { icon: 'approval-book', target: 'multi_approval_status' },
+  { icon: 'approval-book', target: 'approval_level' },
   { icon: 'approval-build', target: 'creator_name' }
 ];
 
 /**
  * 多级审批状态文案映射
+ * （已废弃）
  */
-export const approvalStatusMap: Record<number, string> = {
-  1: '一级审核未审核',
-  2: '一级审核不通过',
-  3: '二级审核未审核',
-  4: '二级审核通过',
-  5: '二级审核不通过'
-};
+// export const approvalStatusMap: Record<number, string> = {
+//   1: '一级审核未审核',
+//   2: '一级审核不通过',
+//   3: '二级审核未审核',
+//   4: '二级审核通过',
+//   5: '二级审核不通过'
+// };
 
 /**
  * 审批详情513

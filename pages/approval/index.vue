@@ -47,16 +47,17 @@
 </template>
 
 <script setup lang="ts">
-import { ref, Ref, watch } from 'vue';
+import { onMounted, ref, Ref, watch } from 'vue';
 import { storeToRefs } from 'pinia';
+import { getApprovalType } from '@/api/approval/index';
 import PendingTab from './components/PendingTab/index.vue';
 import ApprovedTab from './components/ApprovedTab/index.vue';
 import SubmittedTab from './components/SubmittedTab/index.vue';
 import TimeRangePickerPopup from '@/components/TimeRangePickerPopup/index.vue';
 import { useApprovalStore } from '@/stores/approval';
-import { tabList, searchButtons, typeColumns, typeColumnsMap } from '@/constants/approval/index';
+import { tabList, searchButtons } from '@/constants/approval/index';
 
-import type { param } from '@/api/approval/type';
+import type { param, approvalType } from '@/api/approval/type';
 import { cloneDeep } from 'lodash';
 
 type search_param = Omit<param, 'page' | 'page_size'>;
@@ -71,6 +72,10 @@ const current = ref('0');
 
 const typeValue = ref();
 
+const originalTypeColumns = ref<approvalType[]>([]);
+
+const typeColumns = ref<string[]>([]);
+
 const timeVisible = ref(false);
 
 const typeVisible = ref(false);
@@ -84,7 +89,7 @@ const handelTabChange = (value: string) => {
     end_time: '',
     start_time: '',
     approval_status: value,
-    approval_type: 0,
+    approval_type: '',
     submitter: ''
   };
 
@@ -123,7 +128,7 @@ const filterPramas = ref<search_param>({
   end_time: '',
   start_time: '',
   approval_status: '0',
-  approval_type: 0,
+  approval_type: '',
   submitter: ''
 });
 
@@ -165,8 +170,8 @@ const onTypeChange = (value: string) => {
   if (target) {
     target.label = value.length > 4 ? value.slice(0, 4) + '...' : value;
   }
-  const type = typeColumnsMap.find((itm) => itm.label === value);
-  filterPramas.value.approval_type = type!.approval_type;
+  const type = originalTypeColumns.value.find((itm) => itm.value === value);
+  filterPramas.value.approval_type = type!.code;
 };
 
 const search = () => {
@@ -190,6 +195,12 @@ watch(
   },
   { immediate: true }
 );
+
+onMounted(async () => {
+  const res = await getApprovalType({ type: 'approval_type' });
+  originalTypeColumns.value = res;
+  typeColumns.value = res.map((item) => item.value);
+});
 </script>
 
 <style lang="scss" scoped>

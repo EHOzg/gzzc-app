@@ -1,6 +1,6 @@
 import { request } from '@/utils/request';
 import { API_CONFIG } from '../index';
-import type { param, _data, param_detail, param_approval, DetailVO } from './type';
+import type { param, _data, param_detail, param_approval, DetailVO, approvalType } from './type';
 
 // 列表
 export const getApprovalList = (data: Partial<param> & Record<string, any>) => {
@@ -15,6 +15,15 @@ export const getApprovalList = (data: Partial<param> & Record<string, any>) => {
 export const getApprovalDetail = (data: Partial<param_detail> & Record<string, any>) => {
   return request<DetailVO>({
     url: `${API_CONFIG.PREFIX.DZ_SERVICE}/launch_record/detail`,
+    method: 'POST',
+    data
+  });
+};
+
+// 审批类型
+export const getApprovalType = (data: { type: string }) => {
+  return request<approvalType[]>({
+    url: `${API_CONFIG.PREFIX.MANAGER}/dict/list`,
     method: 'POST',
     data
   });

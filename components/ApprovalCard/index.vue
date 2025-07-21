@@ -25,7 +25,7 @@
     </view>
 
     <!-- 审批状态 -->
-    <view v-if="statusVisible" class="card-status">
+    <view class="card-status">
       <slot name="status" />
     </view>
 
@@ -40,9 +40,7 @@
 const props = defineProps({
   modelValue: Boolean,
   title: String,
-  actionText: { type: String, default: '审批' },
-
-  statusVisible: Boolean
+  actionText: { type: String, default: '审批' }
 });
 const emit = defineEmits(['update:modelValue']);
 </script>

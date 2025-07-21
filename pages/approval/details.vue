@@ -1,6 +1,6 @@
 <!-- 审批详情 -->
 <template>
-  <view class="page-container">
+  <view v-if="!pageloading" class="page-container">
     <view class="status_bar"></view>
     <view class="top">
       <view class="title">审批详情</view>
@@ -168,6 +168,10 @@
   </view>
 
   <sar-toast-agent />
+
+  <view v-if="pageloading" class="page-loading">
+    <sar-loading color="var(--sar-primary)" text-color="var(--sar-primary)" text="加载中" />
+  </view>
 </template>
 
 <script setup lang="ts">
@@ -201,6 +205,8 @@ const props = defineProps({
   show_approval_user: [String, Boolean],
   approvalType: String
 });
+
+const pageloading = ref(true);
 
 const loading = ref(false);
 
@@ -318,6 +324,7 @@ onLoad(async (options) => {
   target.value = +options!.target;
   const res = await getApprovalDetail({ category: +options!.category, id: +options!.dz_record_id, dz_list_ids: options!.dz_list_ids });
   details_data.value = res;
+  pageloading.value = false;
   //审批人选择
   eventBus.on('approval:select-approvers', onApproverSelect);
 });
@@ -424,5 +431,10 @@ onUnload(() => {
   :deep(.sar-tabs__tab_current) {
     color: #006ffd;
   }
+}
+
+.page-loading {
+  height: 100vh;
+  @include flex(row, center, center);
 }
 </style>

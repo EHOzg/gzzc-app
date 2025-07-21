@@ -23,7 +23,7 @@
       <ScrollList :loading="loading" :initial-loading="initialLoading" :load-more-status="loadMoreStatus" :done-text="doneText" @refresh="onRefresh" @load-more="onLoadMore">
         <template #default>
           <view class="list">
-            <ApprovalCard v-for="item in list" :key="item.id" :title="item.approval_type" :statusVisible="!!item.is_multi_approval">
+            <ApprovalCard v-for="item in list" :key="item.id" :title="item.approval_type">
               <template #checkbox>
                 <sar-checkbox size="12px" :checked="isChecked(item)" @update:checked="(val:any) => toggleItem(item, val)" />
               </template>
@@ -59,8 +59,9 @@
                 <CardFooterInfo
                   :info="{
                     created_at: item.created_at,
-                    multi_approval_status: item.multi_approval_status,
-                    creator_name: item.creator_name
+                    approval_level: item.approval_level,
+                    creator_name: item.creator_name,
+                    creator_organ_name: item.creator_organ_name
                   }"
                 />
               </template>

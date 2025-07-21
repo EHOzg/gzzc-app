@@ -1,26 +1,43 @@
 <template>
   <view class="status-block">
-    <view v-for="(item, index) in statusList" :key="index" class="status-line">
-      <text class="field level">{{ item.levelTxt }}</text>
-      <text class="field status" :class="statusClass(item.status)">
-        {{ item.status_txt || '未审批' }}
-      </text>
-      <text class="field user">{{ item.approver_name }}</text>
-      <text class="field time">{{ item.approval_time }}</text>
-    </view>
+    <template v-for="(item, _index) in statusList" :key="_index">
+      <view class="status-line" v-if="item.status !== 1">
+        <text class="field level">{{ item.levelTxt }}</text>
+        <text class="field status" :class="statusClass(item.status)">
+          {{ item.status_txt || '未审批' }}
+        </text>
+        <text class="field user">{{ item.approver_name }} ({{ item.approver_organ_name }})</text>
+
+        <template v-if="item.status === 3">
+          <text class="field content" :class="{ folded: !showContentMap[_index] && item.content.length > foldLimit }" @click="toggleFold(_index)">
+            {{ item.content }}
+          </text>
+        </template>
+
+        <template v-else>
+          <text class="field time">{{ item.approval_time }}</text>
+        </template>
+      </view>
+    </template>
   </view>
 </template>
 
 <script setup lang="ts">
+import { reactive } from 'vue';
 import type { Info } from '@/api/approval/type';
 
 const props = defineProps<{
   statusList: Info[];
 }>();
 
-/**
- * 审批状态对应的样式类名
- */
+const foldLimit = 30;
+
+const showContentMap = reactive<Record<number, boolean>>({});
+
+const toggleFold = (index: number) => {
+  showContentMap[index] = !showContentMap[index];
+};
+
 const statusClass = (status: number) => {
   switch (status) {
     case 2:
@@ -54,6 +71,10 @@ const statusClass = (status: number) => {
   max-width: 100%;
 }
 
+.user {
+  max-width: 70%;
+}
+
 .level {
   display: inline-flex;
   align-items: center;
@@ -82,6 +103,23 @@ const statusClass = (status: number) => {
 }
 
 .content {
-  color: #555;
+  color: #ff4d4f;
+  max-width: 30%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  cursor: pointer;
+
+  &.folded {
+    max-width: 30%;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  &:not(.folded) {
+    white-space: normal;
+    word-break: break-word;
+  }
 }
 </style>
