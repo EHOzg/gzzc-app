@@ -17,13 +17,11 @@
         <!-- 自动渲染字段项 -->
         <view v-if="section.fields">
           <LabelValueItem v-for="field in section.fields" :key="field.key" :label="field.label">
-            <!-- 根据类型自动渲染值 -->
             <template v-if="field.type === 'fileList'">
-              <view v-for="file in get(details_data, field.key, [])" :key="file.fileUrl">
-                <text class="link" @click="previewImage(file.fileUrl)">{{ file.fileName }}</text>
+              <view v-for="(file,_inx) in get(details_data, field.key!, []) " :key="_inx">
+                <text class="link" @click="previewImage((file as CreateFileInfoDTO).fileUrl)">{{ (file as CreateFileInfoDTO).fileName }}</text>
               </view>
             </template>
-
             <template v-else>
               {{ renderFieldValue(field) }}
             </template>
@@ -39,36 +37,15 @@
           <view class="doc-section">
             <LabelValueItem v-for="(fileList, key) in details_data?.fileInfo" :key="key" :label="docLabelMap[key] || key">
               <view v-if="fileList.length" class="image-group">
-                <template v-for="(file, _i) in fileList" :key="_i">
-                  <template v-if="!file.fileName.includes('通知书')">
-                    <image
-                      :src="file.fileUrl"
-                      mode="aspectFill"
-                      class="section-img"
-                      @click="
-                        previewImage(
-                          file.fileUrl,
-                          fileList.map((f) => f.fileUrl)
-                        )
-                      "
-                    />
-                  </template>
-                  <template v-else>
-                    <view class="doc-section-fix">
-                      {{ details_data.noticePre }}【{{ details_data.noticeMain }}】{{ details_data.noticeNo }}号
-                      <image
-                        :src="file.fileUrl"
-                        mode="aspectFill"
-                        class="section-img"
-                        @click="
-                          previewImage(
-                            file.fileUrl,
-                            fileList.map((f) => f.fileUrl)
-                          )
-                        "
-                      />
-                    </view>
-                  </template>
+                <template v-if="fileList.some((item) => !item.fileName.includes('通知书'))">
+                  <FileViewer :fileList="fileList" :detailsData="details_data" />
+                </template>
+
+                <template v-else>
+                  <view class="doc-section-fix">
+                    {{ details_data.noticePre }}【{{ details_data.noticeMain }}】{{ details_data.noticeNo }}号
+                    <FileViewer :fileList="fileList" :detailsData="details_data" />
+                  </view>
                 </template>
               </view>
               <view v-else>无</view>
@@ -111,27 +88,7 @@
             <LabelValueItem label="签字附件">
               <view v-if="details_data?.biaoJiuFormData.signFile?.length">
                 <view class="image-group">
-                  <template v-for="(file, inx) in details_data.biaoJiuFormData.signFile" :key="inx">
-                    <!-- 图片预览 -->
-                    <image
-                      v-if="isImageFile(file.fileUrl)"
-                      :src="file.fileUrl"
-                      mode="aspectFill"
-                      class="section-img"
-                      @click="
-                        previewImage(
-                          file.fileUrl,
-                          details_data.biaoJiuFormData.signFile.filter((f) => isImageFile(f.fileUrl)).map((f) => f.fileUrl)
-                        )
-                      "
-                    />
-
-                    <!-- 文件展示 -->
-                    <view v-else class="file-item">
-                      <text class="file-name">{{ file.fileName }}</text>
-                      <text class="file-link" @click="openFile(file.fileUrl)">查看</text>
-                    </view>
-                  </template>
+                  <FileViewer :fileList="details_data?.biaoJiuFormData.signFile" :detailsData="details_data" />
                 </view>
               </view>
               <view v-else>无</view>
@@ -144,27 +101,7 @@
             <LabelValueItem label="材料附件">
               <view v-if="details_data?.biaoJiuFormData.certifyFile?.length">
                 <view class="image-group">
-                  <template v-for="(file, inx) in details_data.biaoJiuFormData.certifyFile" :key="inx">
-                    <!-- 图片预览 -->
-                    <image
-                      v-if="isImageFile(file.fileUrl)"
-                      :src="file.fileUrl"
-                      mode="aspectFill"
-                      class="section-img"
-                      @click="
-                        previewImage(
-                          file.fileUrl,
-                          details_data.biaoJiuFormData.certifyFile.filter((f) => isImageFile(f.fileUrl)).map((f) => f.fileUrl)
-                        )
-                      "
-                    />
-
-                    <!-- 文件展示 -->
-                    <view v-else class="file-item">
-                      <text class="file-name">{{ file.fileName }}</text>
-                      <text class="file-link" @click="openFile(file.fileUrl)">查看</text>
-                    </view>
-                  </template>
+                  <FileViewer :fileList="details_data?.biaoJiuFormData.certifyFile" :detailsData="details_data" />
                 </view>
               </view>
               <view v-else>无</view>
@@ -204,8 +141,9 @@ import { toast } from 'sard-uniapp';
 import LabelValueItem from '@/components/LabelValueItem/index.vue';
 import SectionBlock from '@/components/SectionBlock/index.vue';
 import ApprovalFeedback from '@/components/ApprovalFeedback/index.vue';
+import FileViewer from '@/components/FileViewer/index.vue';
 
-import type { DetailVO } from '@/api/approval/type';
+import type { DetailVO, CreateFileInfoDTO } from '@/api/approval/type';
 import type { ApprovalUser } from '@/api/common/type';
 
 // import { getCaseCategoryData } from '@/api/common/index'; (已废弃)
@@ -384,6 +322,7 @@ onUnload(() => {
   .doc-section-fix {
     @include flex(column, start, end);
     text-align: start;
+    gap: 10rpx;
   }
 
   .image-group {

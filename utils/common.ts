@@ -59,8 +59,10 @@ export const mapEnumValue = (map: Record<number | string, string>, value: any): 
 };
 
 /** 是否图片类型 */
-export const isImageFile = (url: string): boolean => {
-  return /\.(jpg|jpeg|png|gif|bmp|webp|svg)$/i.test(url);
+export const isImageFile = (fileName: string): boolean => {
+  const imageExtensions = ['jpg', 'jpeg', 'png', 'gif', 'bmp'];
+  const ext = fileName.split('.').pop()?.toLowerCase();
+  return imageExtensions.includes(ext || '');
 };
 
 /**

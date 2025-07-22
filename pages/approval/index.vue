@@ -93,7 +93,7 @@ const handelTabChange = (value: string) => {
     submitter: ''
   };
 
-  // 重置（test）
+  // 重置
   const target_calendar = searchButtonsList.value.find((item) => item.icon === 'approval-calendar');
   if (target_calendar) {
     target_calendar.label = '日期';
@@ -101,6 +101,7 @@ const handelTabChange = (value: string) => {
 
   const target_type = searchButtonsList.value.find((item) => item.icon === 'approval-type');
   if (target_type) {
+    typeValue.value = '';
     target_type.label = '类型';
   }
 };
