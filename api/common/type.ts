@@ -30,23 +30,26 @@ export interface ApprovalUser {
 
 /**
  * 案件类别
+ * (已弃用)
  */
-export interface Icon {
-  not_selected: string;
-  selected: string;
-}
+// export interface Icon {
+//   not_selected: string;
+//   selected: string;
+// }
 
-export interface PoliceTag {
-  id: number;
-  name: string;
-  children: PoliceTag[];
-}
+// (已弃用)
+// export interface PoliceTag {
+//   id: number;
+//   name: string;
+//   children: PoliceTag[];
+// }
 
-export interface SearchCate {
-  id: number;
-  pid: number;
-  name: string;
-  myicon: Icon;
-  children: SearchCate[];
-  tag_list: PoliceTag[];
-}
+// (已弃用)
+// export interface SearchCate {
+//   id: number;
+//   pid: number;
+//   name: string;
+//   myicon: Icon;
+//   children: SearchCate[];
+//   tag_list: PoliceTag[];
+// }
