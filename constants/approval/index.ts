@@ -139,6 +139,17 @@ export const specialIdentityMap = {
   2: '不是'
 };
 
+// 案件类别映射
+export const caseCategoryMap: Record<number, string> = {
+  1: '办理情报案件',
+  2: '办理刑事案件',
+  3: '重点组织和人员稳控',
+  4: '重大活动安保',
+  5: '处置重大突发案（事）件',
+  6: '防范处置重大公共卫生事件',
+  7: '核查案（事）件线索'
+};
+
 /**
  * 审批详情9
  */
@@ -148,7 +159,13 @@ export const sectionFieldMap_9: SectionConfig[] = [
     fields: [
       { label: '案(事)件名称', key: 'biaoJiuFormData.caseTitle' },
       { label: '案(事)件编号', key: 'biaoJiuFormData.caseNum' },
-      { label: '案(事)件类别', key: 'biaoJiuFormData.caseCategory' },
+      {
+        label: '案(事)件类别',
+        render: (data) => {
+          const value = data?.biaoJiuFormData?.caseCategory;
+          return caseCategoryMap[value] || '无';
+        }
+      },
       {
         label: '提请类型',
         render: (data) => {

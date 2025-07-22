@@ -39,19 +39,37 @@
           <view class="doc-section">
             <LabelValueItem v-for="(fileList, key) in details_data?.fileInfo" :key="key" :label="docLabelMap[key] || key">
               <view v-if="fileList.length" class="image-group">
-                <image
-                  v-for="(file, i) in fileList"
-                  :key="i"
-                  :src="file.fileUrl"
-                  mode="aspectFill"
-                  class="section-img"
-                  @click="
-                    previewImage(
-                      file.fileUrl,
-                      fileList.map((f) => f.fileUrl)
-                    )
-                  "
-                />
+                <template v-for="(file, _i) in fileList" :key="_i">
+                  <template v-if="!file.fileName.includes('通知书')">
+                    <image
+                      :src="file.fileUrl"
+                      mode="aspectFill"
+                      class="section-img"
+                      @click="
+                        previewImage(
+                          file.fileUrl,
+                          fileList.map((f) => f.fileUrl)
+                        )
+                      "
+                    />
+                  </template>
+                  <template v-else>
+                    <view class="doc-section-fix">
+                      {{ details_data.noticePre }}【{{ details_data.noticeMain }}】{{ details_data.noticeNo }}号
+                      <image
+                        :src="file.fileUrl"
+                        mode="aspectFill"
+                        class="section-img"
+                        @click="
+                          previewImage(
+                            file.fileUrl,
+                            fileList.map((f) => f.fileUrl)
+                          )
+                        "
+                      />
+                    </view>
+                  </template>
+                </template>
               </view>
               <view v-else>无</view>
             </LabelValueItem>
@@ -190,8 +208,8 @@ import ApprovalFeedback from '@/components/ApprovalFeedback/index.vue';
 import type { DetailVO } from '@/api/approval/type';
 import type { ApprovalUser } from '@/api/common/type';
 
-import { getCaseCategoryData } from '@/api/common/index';
-import type { SearchCate } from '@/api/common/type';
+// import { getCaseCategoryData } from '@/api/common/index'; (已废弃)
+// import type { SearchCate } from '@/api/common/type'; (已废弃)
 
 import eventBus from '@/utils/eventBus';
 
@@ -230,7 +248,7 @@ const scrollTarget = ref('');
 
 const details_data = ref<DetailVO>();
 
-const caseCategoryList = ref<SearchCate[]>([]);
+// const caseCategoryList = ref<SearchCate[]>([]);  (已废弃)
 
 const channelImpl = computed(() => get(details_data.value, 'channelImpl', ''));
 
@@ -287,37 +305,40 @@ const onApproverSelect = (selectedUsers: ApprovalUser[]) => {
   console.log('收到审批人ID:', selectedUsers);
 };
 
-const findCategoryNameById = (list: SearchCate[], id: number | string): string | undefined => {
-  for (const item of list) {
-    if (item.id === Number(id)) return item.name;
-    if (item.children?.length) {
-      const name = findCategoryNameById(item.children, id);
-      if (name) return name;
-    }
-  }
-};
+// (已废弃)
+// const findCategoryNameById = (list: SearchCate[], id: number | string): string | undefined => {
+//   for (const item of list) {
+//     if (item.id === Number(id)) return item.name;
+//     if (item.children?.length) {
+//       const name = findCategoryNameById(item.children, id);
+//       if (name) return name;
+//     }
+//   }
+// };
 
-const getCaseCategoryName = (id: number | string | undefined): string => {
-  if (!id) return '无';
-  return findCategoryNameById(caseCategoryList.value, id) || '未知类别';
-};
+// (已废弃)
+// const getCaseCategoryName = (id: number | string | undefined): string => {
+//   if (!id) return '无';
+//   return findCategoryNameById(caseCategoryList.value, id) || '未知类别';
+// };
 
 const renderFieldValue = (field: any): string => {
   // 自定义渲染优先
   if (field.render) return display(field.render(details_data.value));
 
-  // 特殊 key 处理
-  if (field.key === 'biaoJiuFormData.caseCategory') {
-    return display(getCaseCategoryName(get(details_data.value, field.key)));
-  }
+  // 特殊 key 处理 (已废弃)
+  // if (field.key === 'biaoJiuFormData.caseCategory') {
+  //   return display(getCaseCategoryName(get(details_data.value, field.key)));
+  // }
 
   // 默认处理
   return display(get(details_data.value, field.key));
 };
 
 onLoad(async (options) => {
-  const list = await getCaseCategoryData();
-  caseCategoryList.value = list;
+  // (已废弃)
+  // const list = await getCaseCategoryData();
+  // caseCategoryList.value = list;
   approvalType.value = +options!.approvalType;
   row_id.value = +options!.id;
   show_approval_user.value = options!.show_approval_user === 'true';
@@ -358,6 +379,11 @@ onUnload(() => {
   .section-title {
     @include text-style($font-size-base, #1d2129, 500);
     margin-bottom: 10rpx;
+  }
+
+  .doc-section-fix {
+    @include flex(column, start, end);
+    text-align: start;
   }
 
   .image-group {

@@ -70,7 +70,7 @@ const { extra } = storeToRefs(approvalStore);
 
 const current = ref('0');
 
-const typeValue = ref();
+const typeValue = ref('');
 
 const originalTypeColumns = ref<approvalType[]>([]);
 
