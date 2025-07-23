@@ -29,7 +29,12 @@
     </view>
 
     <view class="tab-content">
-      <component :is="tabComponentMap[current]" ref="tabContent" />
+      <swiper class="swiper-warp" :current="current" @change="swiperChange">
+        <swiper-item v-for="(tab, index) in initTabList" :key="index">
+          <component :is="tabComponentMap[tab.name]" ref="tabContent" />
+        </swiper-item>
+      </swiper>
+      <!-- <component :is="tabComponentMap[current]" ref="tabContent" /> -->
     </view>
 
     <TimeRangePickerPopup v-model:visible="timeVisible" @confirm="timeOnConfirm" @reset="resetTime" />
@@ -77,11 +82,17 @@
 
   const searchButtonsList = ref(searchButtons);
 
-  const handelTabChange = (value : string) => {
+  const swiperChange = (e : any) => {
+    const currentIndex = e.detail.current;
+    current.value = initTabList.value[currentIndex].name;
+    resetFilters();
+  };
+
+  const resetFilters = () => {
     filterPramas.value = {
       end_time: '',
       start_time: '',
-      approval_status: value,
+      approval_status: current.value,
       approval_type: '',
       submitter: ''
     };
@@ -97,6 +108,29 @@
       typeValue.value = '';
       target_type.label = '类型';
     }
+  };
+
+  const handelTabChange = (value : string) => {
+    // filterPramas.value = {
+    //   end_time: '',
+    //   start_time: '',
+    //   approval_status: value,
+    //   approval_type: '',
+    //   submitter: ''
+    // };
+
+    // // 重置
+    // const target_calendar = searchButtonsList.value.find((item) => item.icon === 'approval-calendar');
+    // if (target_calendar) {
+    //   target_calendar.label = '日期';
+    // }
+
+    // const target_type = searchButtonsList.value.find((item) => item.icon === 'approval-type');
+    // if (target_type) {
+    //   typeValue.value = '';
+    //   target_type.label = '类型';
+    // }
+    resetFilters()
   };
 
   const resetTime = () => {
@@ -237,6 +271,10 @@
 
     .tab-content {
       height: calc(100% - var(--status-bar-height) - 50rpx - 42px - 45px);
+
+      .swiper-warp {
+        height: 100%;
+      }
     }
 
     :deep(.sar-tabs__tab_current) {
