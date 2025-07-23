@@ -30,8 +30,8 @@
 
     <view class="tab-content">
       <swiper class="swiper-warp" :current="current" @change="swiperChange">
-        <swiper-item v-for="(tab, index) in initTabList" :key="index">
-          <component :is="tabComponentMap[tab.name]" ref="tabContent" />
+        <swiper-item v-for="(_tab, _index) in initTabList" :key="_index">
+          <component :is="tabComponentMap[current]" ref="tabContent" />
         </swiper-item>
       </swiper>
       <!-- <component :is="tabComponentMap[current]" ref="tabContent" /> -->
@@ -84,7 +84,8 @@
 
   const swiperChange = (e : any) => {
     const currentIndex = e.detail.current;
-    current.value = initTabList.value[currentIndex].name;
+    current.value = `${currentIndex}`
+
     resetFilters();
   };
 
@@ -208,7 +209,7 @@
     if (!param.end_time) delete param.end_time;
     if (!param.start_time) delete param.start_time;
     if (!param.submitter) delete param.submitter;
-    tabContent.value.setParams({ ...param });
+    tabContent.value[+current.value].setParams({ ...param });
   };
 
   watch(
