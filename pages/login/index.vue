@@ -143,12 +143,12 @@
 
     .app-title {
       @include absolute-position($top: 216px);
-      @include text-style(20px, #13171d);
+      @include text-style($font-size-xxl, #13171d);
     }
 
     .app-sub-title {
       @include absolute-position($top: 257px);
-      @include text-style(14px, #8b8f99);
+      @include text-style($font-size-base, #8b8f99);
     }
 
     .btn {

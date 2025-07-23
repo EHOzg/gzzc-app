@@ -221,7 +221,7 @@
   };
 
   onMounted(async () => {
-    // setParams({ approval_status: '0' });
+    setParams({ approval_status: '0' });
     setTimeout(() => {
       if (extra.value) {
         approvalStore.setExtra(extra.value);
