@@ -50,8 +50,7 @@ const props = defineProps({
 .file-viewer {
   .file-item {
     margin-bottom: 16rpx;
-    display: flex;
-    align-items: center;
+    @include flex(column, center, end);
     .file-img {
       width: 120rpx;
       height: 120rpx;
@@ -75,12 +74,6 @@ const props = defineProps({
         cursor: pointer;
       }
     }
-  }
-
-  .notice-info {
-    font-size: 28rpx;
-    color: #333;
-    margin-top: 16rpx;
   }
 }
 </style>
