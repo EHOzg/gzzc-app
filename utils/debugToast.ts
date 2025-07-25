@@ -7,6 +7,6 @@ export function showDebugToast(msg: string) {
   uni.showToast({
     title: text,
     icon: 'none',
-    duration: 10000 // 可适当调长时间
+    duration: 10000
   });
 }

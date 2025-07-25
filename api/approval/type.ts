@@ -71,6 +71,7 @@ export interface DetailVO {
   caseTitle: string;
   channelId: number;
   channelImpl: string;
+  channelImplTag: string;
   channelName: string;
   dzListIds: string;
   endDate: string;
@@ -106,10 +107,19 @@ export interface BiaoJiuFormDataDTO {
 }
 
 export interface BiaoJIuTargetObjectDTO {
+  captureTime: string;
+  captureTimeDate: string;
+  carNum: string;
+  createdAt: string;
+  endTime: string;
+  latitude: string;
+  longitude: string;
   name: string;
   phone: string;
   sfz: string;
   special: number;
+  specialStr: string;
+  startTime: string;
 }
 
 export interface ExamineUserIdsDTO {
@@ -140,6 +150,7 @@ export interface ListDetailContentDTO {
 export interface ListDTO {
   creatorName: string;
   dzAccount: string;
+  dzInfoType: string;
   sourceType: string;
   time: string;
 }

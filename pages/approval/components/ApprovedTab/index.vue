@@ -23,9 +23,7 @@
 
               <!-- 右上按钮 -->
               <template #headerRight>
-                <sar-button type="primary" root-class="btn" size="mini" @click="toDetail(item.id, item.category, item.dz_record_id, item.dz_list_ids, item.show_approval_user)">
-                  查看
-                </sar-button>
+                <sar-button type="primary" root-class="btn" size="mini" @click="toDetail(item.id, item.dz_record_id, item.dz_list_ids, item.show_approval_user)">查看</sar-button>
               </template>
 
               <template #default>
@@ -58,6 +56,7 @@
 
 <script lang="ts" setup>
 import { ref, onMounted } from 'vue';
+
 import { usePaginatedList } from '@/hooks/usePaginatedList';
 import { useCheckboxList } from '@/hooks/useCheckboxList';
 import type { Item, _data } from '@/api/approval/type';
@@ -112,9 +111,9 @@ const onRefresh = async () => {
   }
 };
 
-const toDetail = (id: number, category: number, dz_record_id: number, dz_list_ids: string, show_approval_user: boolean) => {
+const toDetail = (id: number, dz_record_id: number, dz_list_ids: string, show_approval_user: boolean) => {
   uni.navigateTo({
-    url: `/pages/approval/details?target=${1}&id=${id}&category=${category}&dz_record_id=${dz_record_id}&dz_list_ids=${dz_list_ids}&show_approval_user=${show_approval_user}`
+    url: `/pages/approval/details?target=${1}&id=${id}&dz_record_id=${dz_record_id}&dz_list_ids=${dz_list_ids}&show_approval_user=${show_approval_user}`
   });
 };
 

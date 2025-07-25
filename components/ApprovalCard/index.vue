@@ -7,7 +7,8 @@
         <slot name="checkbox"></slot>
         <!-- 左上② 标题 -->
         <slot name="title">
-          <text class="title">{{ title }}</text>
+          <!-- <text class="title">{{ title }}</text>
+          <text class="sub-title">{{ title }}</text> -->
         </slot>
       </view>
 
@@ -64,6 +65,7 @@ const emit = defineEmits(['update:modelValue']);
       .title {
         font-weight: bold;
         @include text-style($font-size-base, #333);
+        // @include flex(column, start, center);
       }
     }
 

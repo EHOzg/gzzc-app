@@ -24,10 +24,10 @@ export interface SectionConfig {
  * tab标签配置
  */
 
-export const tabList: { name: string; label: string; count: number }[] = [
-  { name: '0', label: '待审批', count: 0 },
-  { name: '1', label: '已审批', count: 0 },
-  { name: '2', label: '我提交的', count: 0 }
+export const tabList: { name: number; label: string; count: number }[] = [
+  { name: 0, label: '待审批', count: 0 },
+  { name: 1, label: '已审批', count: 0 },
+  { name: 2, label: '我提交的', count: 0 }
 ];
 
 /**

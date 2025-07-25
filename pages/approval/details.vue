@@ -76,10 +76,21 @@
             class="repeated-info"
             :class="{ 'with-border': idx !== details_data.biaoJiuFormData.biaoJIuTargetObject.length - 1 }"
           >
-            <LabelValueItem label="姓名">{{ display(item.name) }}</LabelValueItem>
-            <LabelValueItem label="身份证">{{ display(item.sfz) }}</LabelValueItem>
-            <LabelValueItem label="手机号">{{ display(item.phone) }}</LabelValueItem>
-            <LabelValueItem label="是否特殊身份">{{ mapEnumValue(specialIdentityMap, item.special) }}</LabelValueItem>
+            <template v-if="details_data.channelImplTag === 'dz_channel_gzsj_biaojiu_tc_F'">
+              <LabelValueItem label="时间">{{ display(item.captureTime) }}</LabelValueItem>
+              <LabelValueItem label="经纬度">{{ display(item.latitude) }} - {{ display(item.longitude) }}</LabelValueItem>
+              <LabelValueItem label="是否特殊身份">{{ display(item.specialStr) }}</LabelValueItem>
+            </template>
+
+            <template v-else-if="details_data.channelImplTag === 'dz_channel_gzsj_biaojiu_tc_H'">
+              <LabelValueItem label="车牌号">{{ display(item.carNum) }}</LabelValueItem>
+            </template>
+            <template v-else>
+              <LabelValueItem label="姓名">{{ display(item.name) }}</LabelValueItem>
+              <LabelValueItem label="身份证">{{ display(item.sfz) }}</LabelValueItem>
+              <LabelValueItem label="手机号">{{ display(item.phone) }}</LabelValueItem>
+              <LabelValueItem label="是否特殊身份">{{ display(item.specialStr) }}</LabelValueItem>
+            </template>
           </view>
         </template>
 
@@ -155,7 +166,7 @@ import eventBus from '@/utils/eventBus';
 const props = defineProps({
   target: [String, Number],
   id: [String, Number],
-  category: [String, Number],
+
   dz_record_id: [String, Number],
   dz_list_ids: String,
   show_approval_user: [String, Boolean],
@@ -274,14 +285,13 @@ const renderFieldValue = (field: any): string => {
 };
 
 onLoad(async (options) => {
-  // (已废弃)
-  // const list = await getCaseCategoryData();
+  // const list = await getCaseCategoryData(); // (已废弃)
   // caseCategoryList.value = list;
   approvalType.value = +options!.approvalType;
   row_id.value = +options!.id;
   show_approval_user.value = options!.show_approval_user === 'true';
   target.value = +options!.target;
-  const res = await getApprovalDetail({ category: +options!.category, id: +options!.dz_record_id, dz_list_ids: options!.dz_list_ids });
+  const res = await getApprovalDetail({ id: +options!.dz_record_id, dz_list_ids: options!.dz_list_ids });
   details_data.value = res;
   pageloading.value = false;
   //审批人选择
