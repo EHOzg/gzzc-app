@@ -79,7 +79,7 @@
             <template v-if="details_data.channelImplTag === 'dz_channel_gzsj_biaojiu_tc_F'">
               <LabelValueItem label="时间">{{ display(item.captureTime) }}</LabelValueItem>
               <LabelValueItem label="经纬度">{{ display(item.latitude) }} - {{ display(item.longitude) }}</LabelValueItem>
-              <LabelValueItem label="是否特殊身份">{{ display(item.specialStr) }}</LabelValueItem>
+              <LabelValueItem label="身份证">{{ display(item.sfz) }}</LabelValueItem>
             </template>
 
             <template v-else-if="details_data.channelImplTag === 'dz_channel_gzsj_biaojiu_tc_H'">
