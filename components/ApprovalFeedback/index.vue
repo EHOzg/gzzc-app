@@ -160,7 +160,7 @@ defineExpose({ submit, resetForm });
 }
 
 .title {
-  @include text-style($font-size-base, #333, 600);
+  @include text-style($font-size-xbase, #333, 600);
 }
 
 .panel-body {

@@ -13,7 +13,7 @@
     <view class="search">
       <sar-button v-for="btn in searchButtonsList" :key="btn.label" root-class="btn" inline type="mild" size="mini" color="#1F2024" @click="handelClick(btn.icon)">
         <template #default>
-          <zui-svg-icon :icon="btn.icon" :height="10" :width="10" />
+          <!-- <zui-svg-icon :icon="btn.icon" :height="10" :width="10" /> -->
           <text class="btn-text">{{ btn.label }}</text>
         </template>
       </sar-button>
@@ -177,7 +177,7 @@ const typeConfirm = () => {
 const onTypeChange = (value: string) => {
   const target = searchButtonsList.value.find((item) => item.icon === 'approval-type');
   if (target) {
-    target.label = value.length > 4 ? value.slice(0, 4) + '...' : value;
+    target.label = value.length > 2 ? value.slice(0, 2) + '...' : value;
   }
   const type = approvalStore.approvalTypes.find((itm) => itm.value === value);
   filterPramas.value.approval_type = type!.code;
@@ -236,7 +236,7 @@ onMounted(async () => {
     }
 
     .btn-text {
-      @include text-style($font-size-xs);
+      @include text-style($font-size-lg);
       // margin-right: 15rpx;
       // margin-left: 5rpx;
     }
@@ -259,8 +259,13 @@ onMounted(async () => {
     }
   }
 
+  :deep(.sar-tabs__tab) {
+    @include text-style($font-size-xlg, #333, 500);
+  }
+
   :deep(.sar-tabs__tab_current) {
     color: #006ffd;
+    font-weight: 700;
   }
 }
 </style>

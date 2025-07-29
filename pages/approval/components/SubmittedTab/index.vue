@@ -136,13 +136,14 @@ defineExpose({ setParams });
 
   .top {
     @include flex(row, space-between, center);
+    @include text-style($font-size-lg, #333);
     padding: 16rpx 32rpx;
     background-color: #f3f5f7;
     height: 45rpx;
 
     .left {
       @include flex(row, space-between, center);
-      @include text-style($font-size-sm, #333);
+
       gap: 10rpx;
 
       view:first-child {
@@ -175,6 +176,9 @@ defineExpose({ setParams });
     padding: 16px;
 
     .list {
+      .title {
+        @include text-style($font-size-xl, #333, 600);
+      }
     }
   }
 

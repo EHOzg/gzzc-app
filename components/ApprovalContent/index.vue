@@ -91,7 +91,7 @@ parseContent();
 
 <style scoped lang="scss">
 .approval-content {
-  @include text-style($font-size-sm, #4e5969);
+  @include text-style($font-size-lg, #4e5969);
   word-wrap: break-word;
   overflow-wrap: break-word;
   white-space: pre-wrap;
@@ -108,7 +108,7 @@ parseContent();
   }
 
   .label {
-    width: 140rpx; // 固定 label 宽度，确保对齐
+    width: 180rpx; // 固定 label 宽度，确保对齐
     flex-shrink: 0;
   }
 

@@ -56,15 +56,14 @@ const emit = defineEmits(['update:modelValue']);
 
   .card-header {
     @include flex(row, space-between, center);
-    margin-bottom: 5rpx;
+    margin-bottom: 20rpx;
 
     .header-left {
       @include flex(row, start, center);
       gap: 16rpx;
 
       .title {
-        font-weight: bold;
-        @include text-style($font-size-base, #333);
+        @include text-style($font-size-xl, #333, 600);
         // @include flex(column, start, center);
       }
     }
@@ -74,9 +73,17 @@ const emit = defineEmits(['update:modelValue']);
     }
   }
 
+  .card-content {
+    margin-bottom: 20rpx;
+  }
+
+  .card-status {
+    // margin-bottom: 20rpx;
+  }
+
   .card-status,
   .card-footer {
-    margin-top: 10rpx;
+    // padding-top: 20rpx;
   }
 }
 </style>

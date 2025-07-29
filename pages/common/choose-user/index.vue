@@ -171,5 +171,9 @@ onMounted(async () => {
     background-color: #fff;
     border-top: 1px solid #eee;
   }
+
+  :deep(.sar-list-item__title) {
+    font-size: $font-size-lg;
+  }
 }
 </style>

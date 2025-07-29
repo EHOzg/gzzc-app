@@ -306,6 +306,7 @@ onUnload(() => {
 <style lang="scss" scoped>
 .page-container {
   @include flex(column);
+  @include text-style($font-size-lg);
   height: 100vh;
 
   .top {
@@ -401,6 +402,10 @@ onUnload(() => {
       width: 100%;
       z-index: 10;
     }
+  }
+
+  :deep(.sar-tabs__tab) {
+    font-size: $font-size-lg;
   }
 
   :deep(.sar-tabs__tab_current) {

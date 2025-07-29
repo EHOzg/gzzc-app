@@ -1,6 +1,6 @@
 <template>
   <view class="card-footer">
-    <view v-for="item in cardFooterFields" :key="item.target" class="footer-item">
+    <view v-for="item in cardFooterFields" :key="item.target" class="footer-item" :class="{ 'last-item': isLastItem(item) }">
       <zui-svg-icon :icon="item.icon" :height="12" :width="12" />
       <text>{{ getText(item.target) }}</text>
     </view>
@@ -16,6 +16,13 @@ const props = defineProps<{ info: BasicInfo }>();
 const numberToChinese = (num: number) => {
   const chineseNumbers = ['零', '一', '二', '三', '四', '五', '六', '七', '八', '九', '十'];
   return chineseNumbers[num] || num;
+};
+
+/**
+ * 判断是否是最后一个元素
+ */
+const isLastItem = (item: any) => {
+  return cardFooterFields[cardFooterFields.length - 1] === item;
 };
 
 /**
@@ -42,7 +49,7 @@ const getText = (target: keyof BasicInfo): string => {
 <style scoped lang="scss">
 .card-footer {
   @include flex(row, start, center);
-  @include text-style($font-size-xs, #333);
+  @include text-style($font-size-xbase, #333);
   flex-wrap: wrap;
   gap: 16rpx;
 }
@@ -51,9 +58,8 @@ const getText = (target: keyof BasicInfo): string => {
   @include flex(row, start, center);
   gap: 6rpx;
 
-  &:last-child {
-    flex: 1;
-    min-width: 0;
+  &.last-item {
+    flex-basis: 100%;
 
     text {
       white-space: nowrap;
