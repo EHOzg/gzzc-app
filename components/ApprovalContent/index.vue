@@ -108,7 +108,7 @@ parseContent();
   }
 
   .label {
-    width: 180rpx; // 固定 label 宽度，确保对齐
+    width: 200rpx;
     flex-shrink: 0;
   }
 
