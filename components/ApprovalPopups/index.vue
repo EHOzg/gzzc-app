@@ -2,7 +2,7 @@
 <template>
   <sar-popout v-model:visible="popoutVisible" :show-footer="false" :show-close="false" :overlay-closable="false" @close="handleCancel">
     <!-- 不同组件 -->
-    <component :is="componentMap[type]" ref="componentRef" :row_id="row_id" :row_ids="row_ids" />
+    <component :is="componentMap[type]" ref="componentRef" :row_id="row_id" :row_ids="row_ids" :row_dz_record_id="row_dz_record_id" />
     <!-- 底部按钮 -->
     <view class="btn-row">
       <sar-button type="primary" @click="handleCancel">取消</sar-button>
@@ -32,6 +32,10 @@ const props = defineProps({
   },
   row_ids: {
     type: Array<Number>,
+    required: true
+  },
+  row_dz_record_id: {
+    type: Number,
     required: true
   }
 });

@@ -4,6 +4,15 @@
     <view class="title">新增线索审批反馈</view>
     <sar-form ref="formRef" :model="form" :rules="rules" label-width="160rpx">
       <view class="panel-body">
+        <sar-form-item label="线索名称" name="zdmgClueName">
+          <sar-input v-model="form.zdmgClueName" disabled />
+        </sar-form-item>
+        <sar-form-item label="任务描述" name="任务描述">
+          <sar-input v-model="form.zdmgClueDesc" disabled />
+        </sar-form-item>
+        <sar-form-item label="关联警情案件" name="任务描述" label-width="100">
+          <sar-input v-model="form.zdmgRelNo" disabled />
+        </sar-form-item>
         <sar-form-item label="审批状态">
           <view class="form-content">
             <SegmentedControl v-model="form.status" :options="statusOptions" maxWidth="300rpx" />
@@ -20,9 +29,16 @@
 </template>
 
 <script setup lang="ts">
-import { ref, reactive, computed } from 'vue';
+import { ref, reactive, computed, onMounted } from 'vue';
 import { toast, type FormExpose, type FormRules } from 'sard-uniapp';
 import SegmentedControl from '@/components/SegmentedControl/index.vue';
+import { getApprovalZDMGClueDetail } from '@/api/approval/index';
+import type { IZDMGDetail } from '@/api/approval/type';
+
+type IZDMGForm = Pick<IZDMGDetail, 'zdmgClueDesc' | 'zdmgClueName' | 'zdmgClueDesc' | 'zdmgRelNo'> & {
+  status: boolean;
+  reason: string;
+};
 
 const props = defineProps({
   // 审批
@@ -30,18 +46,15 @@ const props = defineProps({
   // 批量 列表id集合
   row_ids: { type: Array<Number>, default: [] },
   // 审批类型
-  approvalType: { type: Number, default: 0 }
+  approvalType: { type: Number, default: 0 },
+  row_dz_record_id: { type: Number, default: 0 }
 });
 
-const emit = defineEmits<{
-  (e: 'submit', payload: { status: boolean; reason: string }): void;
-}>();
-
 const formRef = ref<FormExpose>();
-const form = reactive<{
-  status: boolean;
-  reason: string;
-}>({
+const form = reactive<IZDMGForm>({
+  zdmgClueDesc: '',
+  zdmgClueName: '',
+  zdmgRelNo: '',
   status: true,
   reason: ''
 });
@@ -55,22 +68,24 @@ const rules: FormRules = {
   reason: [{ required: true, message: '请输入原因', trigger: 'blur' }]
 };
 
-// 提交校验并传出数据
-const submit = async () => {
-  try {
-    await formRef.value?.validate();
-    emit('submit', {
-      status: form.status,
-      reason: form.reason
-    });
-  } catch (e) {}
-};
-
 const resetForm = () => {
   formRef.value?.reset();
 };
 
-defineExpose({ submit, resetForm, form });
+const getDetail = async () => {
+  getApprovalZDMGClueDetail({ id: props.row_dz_record_id }).then((res) => {
+    Object.assign(form, res, {
+      status: true,
+      reason: ''
+    });
+  });
+};
+
+defineExpose({ resetForm, form });
+
+onMounted(async () => {
+  await getDetail();
+});
 </script>
 
 <style scoped lang="scss">

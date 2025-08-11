@@ -4,6 +4,24 @@
     <view class="title">签章审批反馈</view>
     <sar-form ref="formRef" :model="form" :rules="rules" label-width="160rpx">
       <view class="panel-body">
+        <!--  <sar-form-item label="姓名" name="userName">
+          <sar-input v-model="form.userName" disabled />
+        </sar-form-item> -->
+        <!--   <sar-form-item label="警号" name="userNum">
+          <sar-input v-model="form.userNum" disabled />
+        </sar-form-item> -->
+        <!-- <sar-form-item label="单位" name="organName">
+          <sar-input v-model="form.organName" disabled />
+        </sar-form-item> -->
+        <sar-form-item label="提交人" name="creatorName">
+          <sar-input v-model="form.creatorName" disabled />
+        </sar-form-item>
+        <sar-form-item label="提交时间" name="createdAt">
+          <sar-input v-model="form.createdAt" disabled />
+        </sar-form-item>
+        <sar-form-item label="签名预览" name="qm">
+          <image :src="form.gz" mode="aspectFill" class="section-img" @click="previewImage(form.qm)" />
+        </sar-form-item>
         <sar-form-item label="审批状态">
           <view class="form-content">
             <SegmentedControl v-model="form.status" :options="statusOptions" maxWidth="300rpx" />
@@ -20,9 +38,17 @@
 </template>
 
 <script setup lang="ts">
-import { ref, reactive, computed } from 'vue';
+import { ref, reactive, computed, onMounted } from 'vue';
 import { toast, type FormExpose, type FormRules } from 'sard-uniapp';
 import SegmentedControl from '@/components/SegmentedControl/index.vue';
+import { getApprovalSignatureAndSigningDetail } from '@/api/approval/index';
+import type { ISignDetail } from '@/api/approval/type';
+import { previewImage } from '@/utils/common';
+
+interface ISignDetailExtended extends ISignDetail {
+  status: boolean;
+  reason: string;
+}
 
 const props = defineProps({
   // 审批
@@ -30,18 +56,20 @@ const props = defineProps({
   // 批量 列表id集合
   row_ids: { type: Array<Number>, default: [] },
   // 审批类型
-  approvalType: { type: Number, default: 0 }
+  approvalType: { type: Number, default: 0 },
+  row_dz_record_id: { type: Number, default: 0 }
 });
 
-const emit = defineEmits<{
-  (e: 'submit', payload: { status: boolean; reason: string }): void;
-}>();
-
 const formRef = ref<FormExpose>();
-const form = reactive<{
-  status: boolean;
-  reason: string;
-}>({
+const form = reactive<ISignDetailExtended>({
+  createdAt: '',
+  creatorName: '',
+  gz: '',
+  organName: '',
+  qm: '' as `data:image/${string};base64,${string}`,
+  type: 0,
+  userName: '',
+  userNum: '',
   status: true,
   reason: ''
 });
@@ -55,22 +83,24 @@ const rules: FormRules = {
   reason: [{ required: true, message: '请输入原因', trigger: 'blur' }]
 };
 
-// 提交校验并传出数据
-const submit = async () => {
-  try {
-    await formRef.value?.validate();
-    emit('submit', {
-      status: form.status,
-      reason: form.reason
+const getDetail = async () => {
+  getApprovalSignatureAndSigningDetail({ id: props.row_dz_record_id }).then((res) => {
+    Object.assign(form, res, {
+      status: true,
+      reason: ''
     });
-  } catch (e) {}
+  });
 };
 
 const resetForm = () => {
   formRef.value?.reset();
 };
 
-defineExpose({ submit, resetForm, form });
+defineExpose({ resetForm, form });
+
+onMounted(async () => {
+  await getDetail();
+});
 </script>
 
 <style scoped lang="scss">
@@ -171,6 +201,11 @@ defineExpose({ submit, resetForm, form });
     background-color: #ffffff;
 
     transition: transform 0.3s;
+  }
+
+  .section-img {
+    width: 100rpx;
+    height: 100rpx;
   }
 }
 </style>

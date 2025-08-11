@@ -30,7 +30,8 @@ const props = defineProps({
   // 批量 列表id集合
   row_ids: { type: Array<Number>, default: [] },
   // 审批类型
-  approvalType: { type: Number, default: 0 }
+  approvalType: { type: Number, default: 0 },
+  row_dz_record_id: { type: Number, default: 0 }
 });
 
 const emit = defineEmits<{

@@ -200,3 +200,19 @@ export interface ISignDetail {
   qm: `data:image/${string};base64,${string}`;
   gz: string;
 }
+
+// 重大敏感线索详情
+
+export interface IZDMGDetail {
+  approvalStatus: number;
+  approvalUserId: null;
+  approvalUserName: null;
+  createUserId: number;
+  createUserName: string;
+  createdAt: string;
+  id: number;
+  updatedAt: string;
+  zdmgClueDesc: string;
+  zdmgClueName: string;
+  zdmgRelNo: string;
+}

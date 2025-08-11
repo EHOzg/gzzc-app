@@ -76,7 +76,7 @@
   </sar-popout>
 
   <!-- 非调证 -->
-  <ApprovalPopups ref="ApprovalPopupsRef" @refresh="onRefresh" :type="approvalType" :row_id="row_id" :row_ids="row_ids" />
+  <ApprovalPopups ref="ApprovalPopupsRef" @refresh="onRefresh" :type="approvalType" :row_id="row_id" :row_ids="row_ids" :row_dz_record_id="row_dz_record_id" />
 
   <sar-toast-agent />
 </template>
@@ -116,6 +116,9 @@ const ApprovalPopupsRef = ref();
 const row_id = ref(0);
 
 const row_ids = ref<number[]>([]);
+
+// 用于非调证类型的详情
+const row_dz_record_id = ref(0);
 
 const show_approval_user = ref(false);
 
@@ -167,6 +170,8 @@ const onRefresh = async () => {
 
 const toDetail = (item: Item) => {
   const { id, dz_record_id, dz_list_ids, show_approval_user, approval_type_code } = item;
+
+  row_dz_record_id.value = dz_record_id;
 
   approvalType.value = approval_type_code;
 

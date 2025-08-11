@@ -1,6 +1,6 @@
 import { request } from '@/utils/request';
 import { API_CONFIG } from '../index';
-import type { param, _data, param_detail, param_approval, DetailVO, ISignDetail, approvalType } from './type';
+import type { param, _data, param_detail, param_approval, DetailVO, ISignDetail, approvalType, IZDMGDetail } from './type';
 
 // 列表
 export const getApprovalList = (data: Partial<param> & Record<string, any>) => {
@@ -20,10 +20,19 @@ export const getApprovalDetail = (data: Partial<param_detail> & Record<string, a
   });
 };
 
-// 详情(非调证)
+// 详情(非调证-签名签章)
 export const getApprovalSignatureAndSigningDetail = (data: { id: number }) => {
   return request<ISignDetail>({
     url: `${API_CONFIG.PREFIX.MANAGER}/approval_qm_gz/detail`,
+    method: 'POST',
+    data
+  });
+};
+
+// 详情(重大敏感线索)
+export const getApprovalZDMGClueDetail = (data: { id: number }) => {
+  return request<IZDMGDetail>({
+    url: `${API_CONFIG.PREFIX.MANAGER}/zdmgClue/detail`,
     method: 'POST',
     data
   });
