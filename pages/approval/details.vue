@@ -10,7 +10,7 @@
     <sar-tabs v-model:current="current" :list="tabList" scrollable @change="onTabChange" />
 
     <!-- 内容区域 -->
-    <scroll-view class="content" scroll-y :scroll-into-view="scrollTarget" scroll-with-animation style="flex: 1" @scroll="onScroll">
+    <scroll-view class="content" scroll-y :scroll-into-view="scrollTarget" scroll-with-animation @scroll="onScroll">
       <view v-for="(section, index) in sectionMap" :key="index" :id="`section-${index}`" class="section">
         <view class="section-title">{{ section.title }}</view>
 

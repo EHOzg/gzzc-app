@@ -26,11 +26,36 @@
       }
     },
     {
+      "path": "pages/approval/EvidenceFreeDetail/ArchiveQuery/index",
+      "style": {
+        "navigationStyle": "custom"
+      }
+    },
+    {
+      "path": "pages/approval/EvidenceFreeDetail/Lead/index",
+      "style": {
+        "navigationStyle": "custom"
+      }
+    },
+    {
+      "path": "pages/approval/EvidenceFreeDetail/Signature/index",
+      "style": {
+        "navigationStyle": "custom"
+      }
+    },
+    {
+      "path": "pages/approval/EvidenceFreeDetail/Signing/index",
+      "style": {
+        "navigationStyle": "custom"
+      }
+    },
+    {
       "path": "pages/common/choose-user/index",
       "style": {
         "navigationStyle": "custom"
       }
     }
+
 
   ],
   "globalStyle": {

@@ -29,7 +29,7 @@ export const getApprovalSignatureAndSigningDetail = (data: { id: number }) => {
   });
 };
 
-// 详情(重大敏感线索)
+// 详情(非调证-重大敏感线索)
 export const getApprovalZDMGClueDetail = (data: { id: number }) => {
   return request<IZDMGDetail>({
     url: `${API_CONFIG.PREFIX.MANAGER}/zdmgClue/detail`,

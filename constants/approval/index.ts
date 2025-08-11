@@ -202,4 +202,13 @@ export const tabList_513: TabOption[] = [{ title: '基本信息' }, { title: '�
 
 export const tabList_9: TabOption[] = [{ title: '基本信息' }, { title: '案件信息' }, { title: '手续文书' }, { title: '警官证' }];
 
+// 暂未使用
 export const tabRedPacket: TabOption[] = [{ title: '基本信息' }, { title: '手续文书' }, { title: '案件信息' }];
+
+// 非调证类型approval_type_code 对应 route 映射
+export const ApprovalTypeCodeRouteMap: Record<number, string> = {
+  101: '/pages/approval/EvidenceFreeDetail/Lead/index',
+  102: '/pages/approval/EvidenceFreeDetail/Signing/index',
+  103: '/pages/approval/EvidenceFreeDetail/Signature/index',
+  106: '/pages/approval/EvidenceFreeDetail/ArchiveQuery/index'
+};

@@ -23,7 +23,7 @@
 
               <!-- 右上按钮 -->
               <template #headerRight>
-                <sar-button type="primary" root-class="btn" size="mini" @click="toDetail(item.id, item.dz_record_id, item.dz_list_ids, item.show_approval_user)">查看</sar-button>
+                <sar-button type="primary" root-class="btn" size="mini" @click="toDetail(item)">查看</sar-button>
               </template>
 
               <template #default>
@@ -55,11 +55,13 @@
 </template>
 
 <script lang="ts" setup>
-import { ref, onMounted } from 'vue';
+import { ref, onMounted, computed } from 'vue';
 import { usePaginatedList } from '@/hooks/usePaginatedList';
 import { useCheckboxList } from '@/hooks/useCheckboxList';
+
 import type { Item, _data } from '@/api/approval/type';
 import { approvalListAdapter } from '@/api/approval/adapters';
+import { ApprovalTypeCodeRouteMap } from '@/constants/approval/index';
 import ScrollList from '@/components/ScrollList/index.vue';
 import ApprovalCard from '@/components/ApprovalCard/index.vue';
 import ApprovalContent from '@/components/ApprovalContent/index.vue';
@@ -75,6 +77,10 @@ const { list, total, loading, initialLoading, extra, loadMoreStatus, refresh, lo
 const { isChecked, toggleItem, toggleAll, isAllSelected, checkedList, clear, reverse } = useCheckboxList(list, (item) => item.id);
 
 const approvalStore = useApprovalStore();
+
+const approvalTypeValuesForDetail = computed(() => {
+  return approvalStore.approvalTypes.filter((item) => item?.value?.includes('调证')).map((item) => item);
+});
 
 const doneText = ref('');
 
@@ -110,7 +116,18 @@ const onRefresh = async () => {
   }
 };
 
-const toDetail = (id: number, dz_record_id: number, dz_list_ids: string, show_approval_user: boolean) => {
+const toDetail = (item: Item) => {
+  const { id, dz_record_id, dz_list_ids, show_approval_user, approval_type_code } = item;
+
+  const isEvidenceRequest = approvalTypeValuesForDetail.value.some((item) => item.code === approval_type_code.toString());
+
+  // 非调证详情
+  if (!isEvidenceRequest && ApprovalTypeCodeRouteMap[approval_type_code]) {
+    uni.navigateTo({
+      url: `${ApprovalTypeCodeRouteMap[approval_type_code]}?dz_record_id=${dz_record_id}`
+    });
+    return;
+  }
   uni.navigateTo({
     url: `/pages/approval/details?target=${1}&id=${id}&dz_record_id=${dz_record_id}&dz_list_ids=${dz_list_ids}&show_approval_user=${show_approval_user}`
   });

@@ -202,7 +202,6 @@ export interface ISignDetail {
 }
 
 // 重大敏感线索详情
-
 export interface IZDMGDetail {
   approvalStatus: number;
   approvalUserId: null;
