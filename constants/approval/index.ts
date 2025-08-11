@@ -201,3 +201,5 @@ export const docLabelMap = {
 export const tabList_513: TabOption[] = [{ title: '基本信息' }, { title: '查询对象' }, { title: '签字附件' }, { title: '佐证材料' }];
 
 export const tabList_9: TabOption[] = [{ title: '基本信息' }, { title: '案件信息' }, { title: '手续文书' }, { title: '警官证' }];
+
+export const tabRedPacket: TabOption[] = [{ title: '基本信息' }, { title: '手续文书' }, { title: '案件信息' }];

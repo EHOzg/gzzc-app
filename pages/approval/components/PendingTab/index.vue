@@ -36,14 +36,7 @@
 
               <!-- 右上按钮 -->
               <template #headerRight>
-                <sar-button
-                  type="default"
-                  root-class="slot-btn"
-                  size="mini"
-                  @click="toDetail(item.id, item.dz_record_id, item.dz_list_ids, item.show_approval_user, item.approval_type_code)"
-                >
-                  审批
-                </sar-button>
+                <sar-button type="default" root-class="slot-btn" size="mini" @click="toDetail(item)">审批</sar-button>
               </template>
 
               <template #default>
@@ -72,6 +65,8 @@
       </ScrollList>
     </view>
   </view>
+
+  <!-- 调证审批 -->
   <sar-popout v-model:visible="popoutVisible" :show-footer="false" :show-close="false" :overlay-closable="false" @close="handleCancel">
     <ApprovalFeedback ref="feedbackRef" :row_id="row_id" :row_ids="row_ids" :show_approval_user="show_approval_user" :approvalType="approvalType" @submit="handleSubmit" />
     <view class="btn-row">
@@ -80,24 +75,28 @@
     </view>
   </sar-popout>
 
+  <!-- 非调证 -->
+  <ApprovalPopups ref="ApprovalPopupsRef" @refresh="onRefresh" :type="approvalType" :row_id="row_id" :row_ids="row_ids" />
+
   <sar-toast-agent />
 </template>
 
 <script lang="ts" setup>
-import { ref, onMounted } from 'vue';
+import { ref, onMounted, computed } from 'vue';
+import { toast } from 'sard-uniapp';
 import { usePaginatedList } from '@/hooks/usePaginatedList';
 import { useCheckboxList } from '@/hooks/useCheckboxList';
-import type { Item, _data } from '@/api/approval/type';
 import { approvalListAdapter } from '@/api/approval/adapters';
 import { getApproval } from '@/api/approval/index';
+import { useApprovalStore } from '@/stores/approval';
+import type { Item, _data } from '@/api/approval/type';
 import ScrollList from '@/components/ScrollList/index.vue';
 import ApprovalCard from '@/components/ApprovalCard/index.vue';
 import ApprovalContent from '@/components/ApprovalContent/index.vue';
 import StatusBlock from '@/components/StatusBlock/index.vue';
 import CardFooterInfo from '@/components/CardFooterInfo/index.vue';
 import ApprovalFeedback from '@/components/ApprovalFeedback/index.vue';
-import { useApprovalStore } from '@/stores/approval';
-import { toast } from 'sard-uniapp';
+import ApprovalPopups from '@/components/ApprovalPopups/index.vue';
 
 const { list, total, loading, initialLoading, extra, loadMoreStatus, refresh, loadMore, setParams } = usePaginatedList<Item, _data, Omit<_data, 'list' | 'total_rows'>>(
   approvalListAdapter.api,
@@ -112,6 +111,8 @@ const popoutVisible = ref(false);
 
 const feedbackRef = ref();
 
+const ApprovalPopupsRef = ref();
+
 const row_id = ref(0);
 
 const row_ids = ref<number[]>([]);
@@ -125,6 +126,10 @@ const loadingbtn = ref(false);
 const disabledbtn = ref(false);
 
 const approvalStore = useApprovalStore();
+
+const approvalTypeValuesForDetail = computed(() => {
+  return approvalStore.approvalTypes.filter((item) => item?.value?.includes('调证')).map((item) => item);
+});
 
 const doneText = ref('');
 
@@ -160,9 +165,21 @@ const onRefresh = async () => {
   }
 };
 
-const toDetail = (id: number, dz_record_id: number, dz_list_ids: string, show_approval_user: boolean, approvalType: number) => {
+const toDetail = (item: Item) => {
+  const { id, dz_record_id, dz_list_ids, show_approval_user, approval_type_code } = item;
+
+  approvalType.value = approval_type_code;
+
+  const isEvidenceRequest = approvalTypeValuesForDetail.value.some((item) => item.code === approval_type_code.toString());
+
+  if (!isEvidenceRequest) {
+    row_id.value = id;
+    ApprovalPopupsRef.value.open();
+    return;
+  }
+
   uni.navigateTo({
-    url: `/pages/approval/details?target=${0}&id=${id}&dz_record_id=${dz_record_id}&dz_list_ids=${dz_list_ids}&show_approval_user=${show_approval_user}&approvalType=${approvalType}`
+    url: `/pages/approval/details?target=${0}&id=${id}&dz_record_id=${dz_record_id}&dz_list_ids=${dz_list_ids}&show_approval_user=${show_approval_user}&approvalType=${approval_type_code}`
   });
 };
 
@@ -193,6 +210,17 @@ const batchApproval = () => {
 
   row_id.value = approvalUserId!;
 
+  // 非调证请求
+  const isEvidenceRequest = approvalTypeValuesForDetail.value.some((item) => item.code === firstApprovalTypeCode.toString());
+
+  if (!isEvidenceRequest) {
+    row_ids.value = checkedList.value.map((item) => item.id);
+    console.log('rows', row_ids.value);
+    ApprovalPopupsRef.value.open();
+    return;
+  }
+
+  // 调证请求;
   popoutVisible.value = true;
 };
 

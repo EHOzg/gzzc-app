@@ -1,9 +1,9 @@
 import { request } from '@/utils/request';
 import { API_CONFIG } from '../index';
-import type { param, _data, param_detail, param_approval, DetailVO, approvalType } from './type';
+import type { param, _data, param_detail, param_approval, DetailVO, ISignDetail, approvalType } from './type';
 
 // 列表
-export const getApprovalList = (data : Partial<param> & Record<string, any>) => {
+export const getApprovalList = (data: Partial<param> & Record<string, any>) => {
   return request<_data>({
     url: `${API_CONFIG.PREFIX.MANAGER}/case_offer_approval/list`,
     method: 'POST',
@@ -11,8 +11,8 @@ export const getApprovalList = (data : Partial<param> & Record<string, any>) => 
   });
 };
 
-// 详情
-export const getApprovalDetail = (data : Partial<param_detail> & Record<string, any>) => {
+// 详情(调证)
+export const getApprovalDetail = (data: Partial<param_detail> & Record<string, any>) => {
   return request<DetailVO>({
     url: `${API_CONFIG.PREFIX.DZ_SERVICE}/launch_record/detail`,
     method: 'POST',
@@ -20,8 +20,17 @@ export const getApprovalDetail = (data : Partial<param_detail> & Record<string, 
   });
 };
 
+// 详情(非调证)
+export const getApprovalSignatureAndSigningDetail = (data: { id: number }) => {
+  return request<ISignDetail>({
+    url: `${API_CONFIG.PREFIX.MANAGER}/approval_qm_gz/detail`,
+    method: 'POST',
+    data
+  });
+};
+
 // 审批类型
-export const getApprovalType = (data : { type : string }) => {
+export const getApprovalType = (data: { type: string }) => {
   return request<approvalType[]>({
     url: `${API_CONFIG.PREFIX.MANAGER}/dict/list`,
     method: 'POST',
@@ -29,9 +38,8 @@ export const getApprovalType = (data : { type : string }) => {
   });
 };
 
-
 // 审批
-export const getApproval = (data : Partial<param_approval> & Record<string, any>) => {
+export const getApproval = (data: Partial<param_approval> & Record<string, any>) => {
   return request<null>({
     url: `${API_CONFIG.PREFIX.MANAGER}/case_offer_approval/approval`,
     method: 'POST',
@@ -40,7 +48,7 @@ export const getApproval = (data : Partial<param_approval> & Record<string, any>
 };
 
 // 检查是否开启审批
-export const checkApprovalEnabled = (data : { approvalType : number }) => {
+export const checkApprovalEnabled = (data: { approvalType: number }) => {
   return request<boolean>({
     url: `${API_CONFIG.PREFIX.MANAGER}/approval_flow/enable_approval`,
     method: 'POST',

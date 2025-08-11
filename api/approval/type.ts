@@ -174,7 +174,7 @@ export interface PoliceInfoDTO {
 // 审批
 export interface param_approval {
   approval: boolean;
-  approver: number[];
+  approver?: number[];
   id: number | number[];
   reason: string;
 }
@@ -187,4 +187,16 @@ export interface approvalType {
   remark: null;
   type: string;
   value: string;
+}
+
+// 签名签章详情
+export interface ISignDetail {
+  userName: string;
+  userNum: string;
+  organName: string;
+  creatorName: string;
+  createdAt: string;
+  type: number;
+  qm: `data:image/${string};base64,${string}`;
+  gz: string;
 }
